@@ -1,9 +1,0 @@
-fileFormatVersion: 2
-guid: 4cd846d703df34db6a2b4cf1206d605c
-AssetOrigin:
-  serializedVersion: 1
-  productId: 231178
-  packageName: Dragon Crashers | UI Toolkit Sample Project
-  packageVersion: 1.7
-  assetPath: Assets/Scripts/UI/Events/EventBus.cs
-  uploadId: 988450
