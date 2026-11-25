@@ -1,0 +1,10 @@
+# Vuurlinie · Bronnen voor Art & Audio
+
+| Bestanden | Herkomst |
+| --- | --- |
+| `Art/Tiles/` | Weg en bouwmarkering aangepast uit de oorspronkelijke Kor Hattı-renderer. De grondstructuur is afgeleid van het voor Kor Hattı gegenereerde terreinbeeld. Dat bronbeeld is gemaakt met OpenAI ImageGen. |
+| `Art/Towers/`, `Art/Enemies/` en `Art/Core/` | Oorspronkelijke geometrie en kleuren uit het Kor Hattı-project, geëxporteerd als transparante Unity-sprites. Loopframes en gescheiden torendelen zijn voor Vuurlinie uitgewerkt. |
+| `Art/VFX/` en `Art/UI/` | Nieuwe projectassets in de stijl van Kor Hattı en de [Vuurlinie-mock-up](https://www.figma.com/design/CN0Nx7DsNXMazjmTRnmCGu). |
+| `Audio/SFX/` en `Audio/Music/` | Voor Vuurlinie gesynthetiseerde geluiden en originele muziekloop. Er zijn geen gedownloade geluiden, muziekfragmenten of samples verwerkt. |
+
+De bestanden in dit pakket zijn afkomstig uit het eigen projectmateriaal en de daarop gebaseerde Unity-uitwerking. De assetpreview gebruikt Barlow Condensed onder de [SIL Open Font License](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). Het fontbestand wordt niet meegeleverd met het Unity-pakket.
