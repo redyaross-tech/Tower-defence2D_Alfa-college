@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Uss/Screens/GameWinLoseScreen.uss?fileID=7433441132597879392&amp;guid=4667a3ecd303e6246ab84e7f290fcfa5&amp;type=3#GameWinLoseScreen" />
+    <ui:VisualElement name="game-lose__screen" class="game-win-lose__screen">
+        <ui:VisualElement name="game-lose__container" picking-mode="Ignore" class="game-win-lose__container">
+            <ui:VisualElement name="game-lose__banner-container" picking-mode="Ignore" class="game-win-lose__banner-container">
+                <ui:VisualElement name="game-lose__banner-left" class="game-win-lose__banner" />
+                <ui:VisualElement name="game-lose__banner-right" picking-mode="Ignore" class="game-win-lose__banner" />
+                <ui:Label text="DEFEAT" display-tooltip-when-elided="true" name="game-lose__label" picking-mode="Ignore" class="game-win-label game-win-lose__label" />
+            </ui:VisualElement>
+            <ui:Button text="Retry Level" display-tooltip-when-elided="true" name="game-lose__retry-button" class="game-win-lose__button" />
+            <ui:Button text="Quit" display-tooltip-when-elided="true" name="game-lose__quit-button" class="game-win-lose__button" />
+            <ui:VisualElement name="game-lose__graphic" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

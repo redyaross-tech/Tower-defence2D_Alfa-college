@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: c24c4ecfec5809140be9db772354d1d5
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 300
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 231178
+  packageName: Dragon Crashers | UI Toolkit Sample Project
+  packageVersion: 1.7
+  assetPath: Assets/Scripts/UI/Controllers/MailScreenController.cs
+  uploadId: 988450

@@ -1,0 +1,71 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:Template name="MailMessage" src="project://database/Assets/UI/Uxml/Resources/MailMessage.uxml?fileID=9197481963319205126&amp;guid=7d1a1f608c3d1444480ce3389a1babdc&amp;type=3#MailMessage" />
+    <Style src="project://database/Assets/UI/Uss/Base/Common.uss?fileID=7433441132597879392&amp;guid=463d710b9ab873a4e98850c5473d5fe8&amp;type=3#Common" />
+    <Style src="project://database/Assets/UI/Uss/Base/Cursors.uss?fileID=7433441132597879392&amp;guid=2b435452e5e0f44188f32976e963cac3&amp;type=3#Cursors" />
+    <Style src="project://database/Assets/UI/Uss/Base/SlidersVertical.uss?fileID=7433441132597879392&amp;guid=49db01b2f5b7b45dab9f4ca845496299&amp;type=3#SlidersVertical" />
+    <Style src="project://database/Assets/UI/Uss/Screens/MailScreen.uss?fileID=7433441132597879392&amp;guid=093b19c999c06c04ab4d039b75b38838&amp;type=3#MailScreen" />
+    <ui:VisualElement name="mail__screen" class="screen__anchor--center mail__screen">
+        <ui:VisualElement name="mail__container" picking-mode="Ignore" class="mail-content">
+            <ui:VisualElement name="tabs__container" class="tab__container">
+                <ui:VisualElement name="tabs__inbox-tab" class="selected-mailtab mailtab">
+                    <ui:Label text="Inbox" display-tooltip-when-elided="true" name="tabs__inbox-tab-label" picking-mode="Ignore" class="mail-panel-tab-label">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="GUID:dade14b2149874cc188fc560cf8f29d8" entry="Id(6187370209599488)" />
+                        </Bindings>
+                    </ui:Label>
+                </ui:VisualElement>
+                <ui:VisualElement name="tabs__deleted-tab" class="mailtab">
+                    <ui:Label text="Deleted" display-tooltip-when-elided="true" name="tabs__deleted-tab-label" picking-mode="Ignore" class="mail-panel-tab-label">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="GUID:dade14b2149874cc188fc560cf8f29d8" entry="Id(6187396377862144)" />
+                        </Bindings>
+                    </ui:Label>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="inbox-content" picking-mode="Ignore" class="mailbox__container">
+                <ui:VisualElement name="mailbox__container" picking-mode="Ignore" class="inbox__container">
+                    <ui:ScrollView name="mailbox__scroll-view" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto" picking-mode="Ignore">
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                        <ui:Instance template="MailMessage" name="MailMessage" />
+                    </ui:ScrollView>
+                </ui:VisualElement>
+                <ui:VisualElement name="content__container" picking-mode="Ignore" class="message__container">
+                    <ui:VisualElement name="content__background" picking-mode="Ignore" class="content__background">
+                        <ui:Label text="Message 1 title" display-tooltip-when-elided="true" name="content__message-subject" class="content__message-subject" />
+                        <ui:VisualElement name="content__message-body" picking-mode="Ignore" class="content__message-body">
+                            <ui:ScrollView horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto" horizontal-page-size="-1" vertical-page-size="-1" name="content__scroll-view">
+                                <ui:Label text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." display-tooltip-when-elided="true" name="content__message-text" />
+                                <ui:VisualElement name="content__message-attachment" />
+                            </ui:ScrollView>
+                            <ui:VisualElement name="content__frame" picking-mode="Ignore">
+                                <ui:VisualElement name="content__frame-bar" picking-mode="Ignore" class="mail-frame_bar--unclaimed mail-frame_bar--claimed" />
+                                <ui:VisualElement name="content__frame-border" picking-mode="Ignore" class="mail-frame_border--unclaimed mail-frame_border--claimed" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="content__footer" picking-mode="Ignore">
+                                <ui:VisualElement name="content__gift-group" picking-mode="Ignore">
+                                    <ui:VisualElement name="content__gift-icon" picking-mode="Ignore" />
+                                    <ui:Label text="99" display-tooltip-when-elided="true" name="content__gift-amount" picking-mode="Ignore" />
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="content__buttons" class="content__buttons">
+                            <ui:Button display-tooltip-when-elided="true" name="content__undelete-button" text="&#10;" class="mail-delete-button" />
+                            <ui:Button display-tooltip-when-elided="true" name="content__delete-button" text="&#10;" class="mail-delete-button" />
+                            <ui:Button text="Claim" display-tooltip-when-elided="true" name="content__gift-button" class="mail-gift-button">
+                                <Bindings>
+                                    <UnityEngine.Localization.LocalizedString property="text" table="GUID:dade14b2149874cc188fc560cf8f29d8" entry="Id(6187432310464512)" />
+                                </Bindings>
+                            </ui:Button>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label text="No message selected." display-tooltip-when-elided="true" name="content__no-messages" picking-mode="Ignore" class="mail-no-messages mail-no-messages--inactive" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

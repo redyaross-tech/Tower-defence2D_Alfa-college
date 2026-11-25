@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: bec080d79127d4b1db5233fc6f03c4aa
+AssetOrigin:
+  serializedVersion: 1
+  productId: 231178
+  packageName: Dragon Crashers | UI Toolkit Sample Project
+  packageVersion: 1.7
+  assetPath: Assets/Scripts/Utilities/Editor/PackageDependencyChecker.cs
+  uploadId: 988450

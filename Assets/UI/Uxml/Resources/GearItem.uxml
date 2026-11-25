@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Uss/Screens/Inventory.uss?fileID=7433441132597879392&amp;guid=4547e954a2090aa4caefc95123df9c05&amp;type=3#Inventory" />
+    <ui:VisualElement name="gear-item__icon" class="gear-item">
+        <ui:VisualElement name="gear-item__checkmark" />
+    </ui:VisualElement>
+</ui:UXML>

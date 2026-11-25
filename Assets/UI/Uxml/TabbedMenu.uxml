@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="../Uss/Screens/TabbedMenu.uss" />
+    <ui:GroupBox name="screen__anchor--center">
+        <ui:GroupBox name="tabbed-menu-container">
+            <ui:VisualElement name="tabs">
+                <ui:VisualElement name="name1-tab" class="tab selected-tab">
+                    <ui:Label text="Name1" display-tooltip-when-elided="true" name="name1-label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="name2-tab" class="tab">
+                    <ui:Label text="Name2" display-tooltip-when-elided="true" name="name2-label" />
+                </ui:VisualElement>
+                <ui:VisualElement name="name3-tab" class="tab">
+                    <ui:Label text="Name3" display-tooltip-when-elided="true" name="name3-label" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="tab-content">
+                <ui:VisualElement name="name1-content" class="tab-content-panel">
+                    <ui:Label text="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." display-tooltip-when-elided="true" name="name1-content-text" class="tab-content-text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="name2-content" class="unselected-content tab-content-panel">
+                    <ui:Label text="Tellus in hac habitasse platea dictumst vestibulum rhoncus est pellentesque. At quis risus sed vulputate odio ut enim blandit volutpat." display-tooltip-when-elided="true" name="name2-content-text" class="tab-content-text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="name3-content" class="unselected-content tab-content-panel">
+                    <ui:Label text="Malesuada proin libero nunc consequat interdum varius sit amet. Bibendum est ultricies integer quis auctor elit sed. " display-tooltip-when-elided="true" name="name3-content-text" class="tab-content-text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:GroupBox>
+    </ui:GroupBox>
+</ui:UXML>

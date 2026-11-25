@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Uss/Screens/GameScreen.uss?fileID=7433441132597879392&amp;guid=8746b9f036847ad45a0f843f9ac56092&amp;type=3#GameScreen" />
+    <ui:VisualElement name="game-char__image" class="game-char__image">
+        <UIToolkitDemo.HealthBarComponent currentHealth="55" name="game-char__progress-bar" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="game-char__space" picking-mode="Ignore" class="game-char__space" />
+    <ui:VisualElement name="game-char__fx-frame" picking-mode="Ignore" class="game-char__space--fx">
+        <ui:VisualElement name="game-char__fx" picking-mode="Ignore" class="game-char__fx" />
+    </ui:VisualElement>
+</ui:UXML>

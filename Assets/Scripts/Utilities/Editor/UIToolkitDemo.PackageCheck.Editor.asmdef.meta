@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 36f758bdb7c0e4f52a7eb24ccd704a94
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 231178
+  packageName: Dragon Crashers | UI Toolkit Sample Project
+  packageVersion: 1.7
+  assetPath: Assets/Scripts/Utilities/Editor/UIToolkitDemo.PackageCheck.Editor.asmdef
+  uploadId: 988450

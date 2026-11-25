@@ -1,0 +1,52 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/Uss/Base/Common.uss?fileID=7433441132597879392&amp;guid=463d710b9ab873a4e98850c5473d5fe8&amp;type=3#Common" />
+    <Style src="project://database/Assets/UI/Uss/Base/Colors.uss?fileID=7433441132597879392&amp;guid=d7f86ff563ba646c1aa0ede35fb959c4&amp;type=3#Colors" />
+    <Style src="project://database/Assets/UI/Uss/Base/Text.uss?fileID=7433441132597879392&amp;guid=b05ff73889e4f4eb087e35c5f3d38284&amp;type=3#Text" />
+    <Style src="project://database/Assets/UI/Uss/Base/Cursors.uss?fileID=7433441132597879392&amp;guid=2b435452e5e0f44188f32976e963cac3&amp;type=3#Cursors" />
+    <Style src="project://database/Assets/UI/Uss/Base/Buttons.uss?fileID=7433441132597879392&amp;guid=1677b2c0e41604415b56804bf6a04fd3&amp;type=3#Buttons" />
+    <Style src="project://database/Assets/UI/Uss/Screens/HomeScreen.uss?fileID=7433441132597879392&amp;guid=8ac4b4fde8aa1aa46b4b38eeca967ecc&amp;type=3#HomeScreen" />
+    <ui:VisualElement name="home__screen" class="cursor-a home__screen">
+        <ui:VisualElement name="home__background" class="home-screen__background" />
+        <ui:VisualElement name="home-chat__container" picking-mode="Ignore" class="chat__container">
+            <ui:VisualElement name="home-chat__background" picking-mode="Ignore" class="chat__panel chat__panel-bg">
+                <ui:VisualElement name="home-chat__icon" picking-mode="Ignore" class="chat__panel-icon" />
+                <ui:VisualElement name="home-chat__body" picking-mode="Ignore" class="home-chat__body">
+                    <ui:VisualElement name="home-chat__line-top" picking-mode="Ignore" class="home-chat__separator" />
+                    <ui:Label display-tooltip-when-elided="true" name="home-chat__text" text="Lorem ipsum dolor sit amet, his ei semper alterum deterruisset, sea ea intellegam instructior, ex mei viderer scaevola perfecto" enable-rich-text="true" picking-mode="Ignore" class="chat__panel-text" />
+                    <ui:VisualElement name="home-chat__line-bottom" picking-mode="Ignore" class="home-chat__separator" />
+                </ui:VisualElement>
+                <ui:VisualElement name="home-chat__decoration-xmas-left" class="theme__decoration--christmas" />
+                <ui:VisualElement name="home-chat__decoration-xmas-center" class="theme__decoration--christmas" />
+                <ui:VisualElement name="home-chat__decoration-xmas-right" class="theme__decoration--christmas" />
+                <ui:VisualElement name="home-chat__decoration-halloween-center" class="theme__decoration--halloween" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="home-title__container" picking-mode="Ignore" class="title__container">
+            <ui:VisualElement name="home-title__graphic--default" picking-mode="Ignore" class="theme__decoration--default title__graphic--default " />
+            <ui:VisualElement name="home-title__graphic--christmas" picking-mode="Ignore" class="theme__decoration--christmas title__graphic--xmas" />
+            <ui:VisualElement name="home-title__graphic--halloween" picking-mode="Ignore" class="theme__decoration--halloween title__graphic--halloween" />
+            <ui:VisualElement name="home-title__subtitle" picking-mode="Ignore" class="title__subtitle" />
+        </ui:VisualElement>
+        <ui:VisualElement name="home-play__level-card" picking-mode="Ignore" class="play-level__container">
+            <ui:VisualElement name="home-play__background" class="home-play__background">
+                <ui:VisualElement name="home-play__background-footer" class="home-play__background-footer">
+                    <ui:Label text="Level Name" display-tooltip-when-elided="true" name="home-play__level-name" enable-rich-text="false" picking-mode="Ignore" class="play-level__name text__size--medium text__style--normal text__shadow--large" />
+                    <ui:Button text="PLAY" display-tooltip-when-elided="true" name="home-play__level-button" class="play-level__button button-orange text__size--large color__text--white text__shadow--large">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="GUID:dade14b2149874cc188fc560cf8f29d8" entry="Id(5966959018500096)" />
+                        </Bindings>
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="home-play__level-frame" picking-mode="Ignore" class="play-level__frame">
+                <ui:VisualElement name="home-play__decoration-xmas-right" picking-mode="Ignore" class="theme__decoration--christmas decoration__xmas--right" />
+                <ui:VisualElement name="home-play__decoration-xmas-left" picking-mode="Ignore" class="theme__decoration--christmas decoration__xmas--left" />
+                <ui:VisualElement name="home-play__decoration-halloween-left" class="theme__decoration--halloween decoration__halloween--left" />
+                <ui:VisualElement name="home-play__decoration-halloween-right" class="theme__decoration--halloween decoration__halloween--right" />
+                <ui:VisualElement name="home-play__level-banner" class="level-number-banner play-level__banner">
+                    <ui:Label text="Level 0" display-tooltip-when-elided="true" name="home-play__level-number" class="color__text--white text__font--default text__shadow--small text__size--large" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

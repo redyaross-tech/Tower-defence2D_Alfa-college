@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: b8cb6919520bd914f9fcf75895f233e2
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 231178
+  packageName: Dragon Crashers | UI Toolkit Sample Project
+  packageVersion: 1.7
+  assetPath: Assets/Scripts/Gameplay/Utilities/ReadOnlyDrawer/ReadOnlyDrawer.cs
+  uploadId: 988450

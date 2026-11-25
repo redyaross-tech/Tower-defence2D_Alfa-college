@@ -1,8 +1,15 @@
 fileFormatVersion: 2
-guid: 681886c5eb7344803b6206f758bf0b1c
+guid: 16bf73412e7b343048b90f14ac72be33
 NativeFormatImporter:
   externalObjects: {}
-  mainObjectFileID: 11400000
+  mainObjectFileID: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 231178
+  packageName: Dragon Crashers | UI Toolkit Sample Project
+  packageVersion: 1.7
+  assetPath: Assets/Settings/UniversalRP.asset
+  uploadId: 988450

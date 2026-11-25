@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: d4a4fb8e5b1e7244a8db1691868f901e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 231178
+  packageName: Dragon Crashers | UI Toolkit Sample Project
+  packageVersion: 1.7
+  assetPath: Assets/Scripts/Gameplay/Data/Heroes/Witch/UnitData_Witch_Ability_SpecialAttack.asset
+  uploadId: 988450
