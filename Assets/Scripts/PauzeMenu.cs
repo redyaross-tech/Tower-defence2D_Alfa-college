@@ -1,11 +1,12 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-public class PauzeMenu : MonoBehaviour
+public class PauseMenu : MonoBehaviour
 {
-    [SerializeField] private GameObject pausePanel;                    // the panel with your buttons
-    [SerializeField] private UnityEngine.UI.Button resumeButton;       // optional
-    [SerializeField] private UnityEngine.UI.Button mainMenuButton;
+    [SerializeField] private GameObject pausePanel;   // the panel with your buttons
+    [SerializeField] private Button resumeButton;     // optional
+    [SerializeField] private Button mainMenuButton;
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private bool isPaused;
