@@ -17,4 +17,3 @@ public class Buttons : MonoBehaviour
     {
         SceneManager.LoadScene("PauzeMenu"); // or use the build index
     }
-}
