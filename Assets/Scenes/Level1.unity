@@ -15300,7 +15300,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29ffb3e0cd395bb45a7284168dcf8b81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
-  KeyPointId: 38
+  KeyPointId: 48
 --- !u!1 &2093202184
 GameObject:
   m_ObjectHideFlags: 0
