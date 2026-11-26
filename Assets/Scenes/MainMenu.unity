@@ -1272,7 +1272,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1776550307}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66c0b7df901da134988534b5decce9e0, type: 3}
+  m_Script: {fileID: 11500000, guid: ddd709c63ce7bcd4abbb67856547908b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
 --- !u!1 &1951056435
@@ -1359,7 +1359,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 1776550311}
-        m_TargetAssemblyTypeName: MainMenu, Assembly-CSharp
+        m_TargetAssemblyTypeName: Buttons, Assembly-CSharp
         m_MethodName: PlayGame
         m_Mode: 1
         m_Arguments:
