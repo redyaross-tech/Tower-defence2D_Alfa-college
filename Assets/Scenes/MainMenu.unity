@@ -2369,9 +2369,9 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1334869817}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1831393916}
@@ -2379,7 +2379,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0.000061035156}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &1334869822
@@ -2404,39 +2404,12 @@ MonoBehaviour:
   titleHeight: 130
   padding: 40
   spacing: 20
-  backgroundColor:
-    r: 0.078431375
-    g: 0.078431375
-    b: 0.1254902
-    a: 1
-  panelColor:
-    r: 0.11764706
-    g: 0.11764706
-    b: 0.18039216
-    a: 1
-  buttonColor:
-    r: 0.9607843
-    g: 0.9607843
-    b: 0.9607843
-    a: 1
-  buttonHover:
-    r: 0.8627451
-    g: 0.9098039
-    b: 1
-    a: 1
-  buttonPressed:
-    r: 0.7058824
-    g: 0.7647059
-    b: 0.9019608
-    a: 1
-  buttonText:
-    r: 0.11764706
-    g: 0.11764706
-    b: 0.18039216
-    a: 1
-  stageButtons: []
-  stageLabels: []
-  built: 0
+  backgroundColor: {r: 0.078431375, g: 0.078431375, b: 0.1254902, a: 1}
+  panelColor: {r: 0.11764706, g: 0.11764706, b: 0.18039216, a: 1}
+  buttonColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+  buttonHover: {r: 0.8627451, g: 0.9098039, b: 1, a: 1}
+  buttonPressed: {r: 0.7058824, g: 0.7647059, b: 0.9019608, a: 1}
+  buttonText: {r: 0.11764706, g: 0.11764706, b: 0.18039216, a: 1}
 --- !u!1 &1336303810
 GameObject:
   m_ObjectHideFlags: 0
