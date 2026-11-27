@@ -109,7 +109,7 @@ public class EnemyScript : MonoBehaviour
             {
                 warnedSpeed = true;
                 Debug.LogWarning("EnemyScript: EnemyData.Speed is 0 on '" + enemy.name +
-                                 "'. Using FallbackSpeed. Set Speed on your enemy prefab.");
+                                "'. Using FallbackSpeed. Set Speed on your enemy prefab.");
             }
 
             // 10f (not 10) so a whole-number Speed isn't rounded down by integer division
@@ -139,7 +139,7 @@ public class EnemyScript : MonoBehaviour
         if (renderers.Length == 0)
         {
             Debug.LogWarning("EnemyScript: '" + enemy.name + "' has no Sprite Renderer. " +
-                             "UI Images only draw inside a Canvas, so use a Sprite Renderer on the enemy prefab.");
+                            "UI Images only draw inside a Canvas, so use a Sprite Renderer on the enemy prefab.");
             return;
         }
 

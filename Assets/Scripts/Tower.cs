@@ -10,7 +10,7 @@ public class Tower : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float range;
     [SerializeField] private string targetedTag = "Enemy";
-    [SerializeField] private int damage = 1;
+    [SerializeField] private int damage;
     [SerializeField] private float fireRate = 1f;
 
     private readonly List<GameObject> enemiesInRange = new();
