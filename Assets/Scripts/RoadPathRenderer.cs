@@ -46,6 +46,9 @@ public class RoadPathRenderer : MonoBehaviour
     public Sprite coreSprite;
     [Tooltip("1 = exactly one cell wide. Raise it if the glow gets cut off or the core looks small.")]
     public float coreScale = 1.2f;
+    [Tooltip("On: the last cell has no road tile, so the road ends and the core sits at the end of it " +
+             "instead of on top of the road.")]
+    public bool coreReplacesLastTile = true;
 
     [Header("Stage 1 path: corner cells (column, row). Row 0 = bottom. First = spawn, last = goal.")]
     public Vector2Int[] corners =
@@ -187,18 +190,31 @@ public class RoadPathRenderer : MonoBehaviour
 
         ExpandPath();
 
+        // The core sits on the last cell. When there is a core, that cell gets no road tile,
+        // so the road runs up to the core and ends there.
+        bool coreOnLastCell = coreReplacesLastTile && ResolveCoreSprite(lookup) != null;
+        int roadCells = cells.Count - (coreOnLastCell ? 1 : 0);
+
         int placed = 0;
-        for (int i = 0; i < cells.Count; i++)
+        for (int i = 0; i < roadCells; i++)
         {
             int mask = 0;
             if (i > 0) mask |= Direction(cells[i], cells[i - 1]);
-            if (i < cells.Count - 1) mask |= Direction(cells[i], cells[i + 1]);
+            if (i < cells.Count - 1) mask |= Direction(cells[i], cells[i + 1]);   // still connects to the core cell
             if (PlaceTile(root, cells[i], mask, lookup)) placed++;
         }
 
-        Debug.Log("RoadPathRenderer: placed " + placed + " of " + cells.Count + " road tiles.");
+        Debug.Log("RoadPathRenderer: placed " + placed + " of " + roadCells + " road tiles.");
 
         BuildCore(root, lookup);
+    }
+
+    // The sprite used for the core: the field, or a sprite named "Energiekern" in Road Sprites
+    Sprite ResolveCoreSprite(Dictionary<string, Sprite> lookup)
+    {
+        Sprite sprite = coreSprite;
+        if (sprite == null) lookup.TryGetValue("Energiekern", out sprite);
+        return sprite;
     }
 
     /// <summary>The core object on the last cell of the path (null if there is none).</summary>
@@ -209,8 +225,7 @@ public class RoadPathRenderer : MonoBehaviour
         Core = null;
         if (cells.Count == 0) return;
 
-        Sprite sprite = coreSprite;
-        if (sprite == null) lookup.TryGetValue("Energiekern", out sprite);
+        Sprite sprite = ResolveCoreSprite(lookup);
 
         if (sprite == null)
         {
