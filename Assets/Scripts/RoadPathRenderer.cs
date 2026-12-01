@@ -199,7 +199,11 @@ public class RoadPathRenderer : MonoBehaviour
         Debug.Log("RoadPathRenderer: placed " + placed + " of " + cells.Count + " road tiles.");
 
         BuildCore(root, lookup);
+        IsBuilt = true;
     }
+
+    /// <summary>True once the grid is fitted and the road is drawn, so the corner positions are final.</summary>
+    public bool IsBuilt { get; private set; }
 
     /// <summary>The core object on the last cell of the path (null if there is none).</summary>
     public Transform Core { get; private set; }

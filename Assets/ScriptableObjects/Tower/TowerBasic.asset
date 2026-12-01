@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f18a86ec557a247278c031583c3df302, type: 3}
   m_Name: TowerBasic
   m_EditorClassIdentifier: Assembly-CSharp::SOTowerScript
-  basicPref: {fileID: 0}
-  range: 0
-  damage: 0
-  fireRate: 0
+  basicPref: {fileID: 6756958451028946995, guid: acd37c8c5b0deed44a2375af6df60196, type: 3}
+  Name: TowerBasic
+  Range: 2.5
+  Damage: 1
+  FireRate: 1
