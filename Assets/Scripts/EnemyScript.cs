@@ -6,7 +6,8 @@ public class EnemyScript : MonoBehaviour
 {
     // The enemy prefab to spawn (put your enemy sprite on this prefab).
     // If this is filled in, it is ALWAYS used, whatever prefab the caller passes in.
-    [SerializeField] public GameObject BasicEnemyPrefab;
+    // [SerializeField] public GameObject BasicEnemyPrefab;
+    public SOEnemyData enemyData;
 
     // The object with the RoadPathRenderer on it (the road the enemies walk along)
     [SerializeField] public RoadPathRenderer Road;
@@ -35,48 +36,48 @@ public class EnemyScript : MonoBehaviour
 
     // Spawns enemies one by one at the start of the road and adds them to the list.
     // 'prefab' is only used when BasicEnemyPrefab is empty.
-    public IEnumerator SpawnEnemyCoroutine(GameObject prefab, int amount, float delay)
-    {
-        GameObject toSpawn = BasicEnemyPrefab != null ? BasicEnemyPrefab : prefab;
+    // public IEnumerator SpawnEnemyCoroutine(GameObject prefab, int amount, float delay)
+    // {
+    //     GameObject toSpawn = BasicEnemyPrefab != null ? BasicEnemyPrefab : prefab;
 
-        if (toSpawn == null)
-        {
-            Debug.LogError("EnemyScript: no enemy prefab. Drag one into 'Basic Enemy Prefab'.");
-            yield break;
-        }
+    //     if (toSpawn == null)
+    //     {
+    //         Debug.LogError("EnemyScript: no enemy prefab. Drag one into 'Basic Enemy Prefab'.");
+    //         yield break;
+    //     }
 
-        if (Road == null)
-        {
-            Debug.LogError("EnemyScript: drag the object with RoadPathRenderer into the 'Road' field.");
-            yield break;
-        }
+    //     if (Road == null)
+    //     {
+    //         Debug.LogError("EnemyScript: drag the object with RoadPathRenderer into the 'Road' field.");
+    //         yield break;
+    //     }
 
-        for (int i = 0; i < amount; i++)
-        {
-            yield return new WaitForSeconds(delay);
+    //     for (int i = 0; i < amount; i++)
+    //     {
+    //         yield return new WaitForSeconds(delay);
 
-            // Read the points when spawning, so they always match where the road was drawn
-            waypoints = Road.GetCornerWorldPositions();
-            if (waypoints.Length < 2)
-            {
-                Debug.LogError("EnemyScript: the road needs at least 2 corner points.");
-                yield break;
-            }
+    //         // Read the points when spawning, so they always match where the road was drawn
+    //         waypoints = Road.GetCornerWorldPositions();
+    //         if (waypoints.Length < 2)
+    //         {
+    //             Debug.LogError("EnemyScript: the road needs at least 2 corner points.");
+    //             yield break;
+    //         }
 
-            GameObject enemy = Instantiate(toSpawn, waypoints[0], Quaternion.identity);
+    //         GameObject enemy = Instantiate(toSpawn, waypoints[0], Quaternion.identity);
 
-            // Make sure the enemy has the components the movement needs
-            NextPointData next = GetOrAdd<NextPointData>(enemy);
-            GetOrAdd<EnemyData>(enemy);
+    //         // Make sure the enemy has the components the movement needs
+    //         NextPointData next = GetOrAdd<NextPointData>(enemy);
+    //         GetOrAdd<EnemyData>(enemy);
 
-            // Draw the enemy above the road
-            SetSortingOrder(enemy);
+    //         // Draw the enemy above the road
+    //         SetSortingOrder(enemy);
 
-            // Point 0 is the spawn itself, so the first target is point 1
-            next.NextPointID = 1;
-            Enemies.Add(enemy);
-        }
-    }
+    //         // Point 0 is the spawn itself, so the first target is point 1
+    //         next.NextPointID = 1;
+    //         Enemies.Add(enemy);
+    //     }
+    // }
 
     // Moves the enemies along the road and removes them when they reach the end
     void MoveEnemies()
@@ -94,8 +95,8 @@ public class EnemyScript : MonoBehaviour
             }
 
             NextPointData next = enemy.GetComponent<NextPointData>();
-            EnemyData data = enemy.GetComponent<EnemyData>();
-            if (next == null || data == null)
+            // EnemyData data = enemy.GetComponent<EnemyData>();
+            if (next == null || enemyData == null)
             {
                 Enemies.RemoveAt(i);
                 continue;
@@ -104,8 +105,8 @@ public class EnemyScript : MonoBehaviour
             Vector3 target = waypoints[next.NextPointID];
 
             // Use the enemy's own Speed, or the fallback if it is 0 (e.g. a freshly added EnemyData)
-            float speed = data.Speed > 0 ? data.Speed : FallbackSpeed;
-            if (data.Speed <= 0 && !warnedSpeed)
+            float speed = enemyData.Speed > 0 ? enemyData.Speed : FallbackSpeed;
+            if (enemyData.Speed <= 0 && !warnedSpeed)
             {
                 warnedSpeed = true;
                 Debug.LogWarning("EnemyScript: EnemyData.Speed is 0 on '" + enemy.name +

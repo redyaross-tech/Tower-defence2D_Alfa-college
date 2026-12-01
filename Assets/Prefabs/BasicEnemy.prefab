@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 779693211069443749}
   - component: {fileID: 4910605678442953360}
   - component: {fileID: 5577007189051292594}
-  - component: {fileID: 1599735497724658073}
+  - component: {fileID: -3213015405742641145}
   - component: {fileID: 5233729784165253027}
   - component: {fileID: 6218768056495540550}
   m_Layer: 0
@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NextPointData
   NextPointID: 0
---- !u!114 &1599735497724658073
+--- !u!114 &-3213015405742641145
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -118,13 +118,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 8152447440593364538}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 97f38f45fce2a3042be88e471fe9ece4, type: 3}
+  m_Script: {fileID: 11500000, guid: 00daf67987d27124c9344fc12f4d0937, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  Name: 
-  Health: 5
-  Speed: 1
-  Damage: 10
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyScript
+  enemyData: {fileID: 11400000, guid: d7ce86fce6e7248ba9c14284e31012d6, type: 2}
+  Road: {fileID: 0}
+  FallbackSpeed: 3
+  EnemySortingOrder: 10
 --- !u!50 &5233729784165253027
 Rigidbody2D:
   serializedVersion: 5
