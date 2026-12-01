@@ -122,7 +122,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   Name: 
-  Health: 0
+  Health: 5
   Speed: 1
   Damage: 10
 --- !u!50 &5233729784165253027
