@@ -32,9 +32,9 @@ public class Projectile : MonoBehaviour
     void HitTarget()
     {
         EnemyScript enemy = target.GetComponent<EnemyScript>();
-        enemy.enemyData.Health -= damage;
+        enemy.enemyData.CurrentHealth -= damage;
 
-        if (enemy.enemyData.Health <= 0)
+        if (enemy.enemyData.CurrentHealth <= 0)
         {
             Destroy(target);
         }

@@ -16,4 +16,4 @@ MonoBehaviour:
   Name: TowerBasic
   Range: 2.5
   Damage: 2
-  FireRate: 5
+  FireRate: 3

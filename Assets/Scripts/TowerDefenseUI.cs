@@ -27,7 +27,7 @@ public class TowerDefenseUI : MonoBehaviour
 
     [Header("Start values")]
     public int startGold = 100;
-    public int maxHealth = 18;
+    // public int maxHealth = 10;
     public int totalWaves = 5;
 
     [Header("Sizes")]
@@ -77,12 +77,27 @@ public class TowerDefenseUI : MonoBehaviour
         ConfigureCanvas();
         BuildUI();
 
-        SetHealth(maxHealth, maxHealth);
+        SetHealth(0, 0); // filled in when the spawned Base starts
         SetScore(0);
         SetGold(startGold);
         SetWave(1, totalWaves);
         SetWaveRunning(false);
     }
+
+    void OnEnable()
+    {
+        Base.HealthChanged += SetHealth;
+    }
+
+    void OnDisable()
+    {
+        Base.HealthChanged -= SetHealth;
+    }
+
+    // void Start()
+    // {
+    //     maxHealth = baseScript.MaxHealth;
+    // }
 
     // Public API
 

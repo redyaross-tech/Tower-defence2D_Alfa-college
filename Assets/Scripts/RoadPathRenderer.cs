@@ -104,6 +104,20 @@ public class RoadPathRenderer : MonoBehaviour
         Build();
     }
 
+#if UNITY_EDITOR
+    // Edit mode: redraw the preview whenever a field changes (e.g. a different Level is dragged in)
+    // and when the scene is opened, so the assigned level is always visible on screen.
+    void OnValidate()
+    {
+        if (Application.isPlaying) return;
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (this == null || Application.isPlaying || !gameObject.scene.IsValid()) return;
+            Rebuild();
+        };
+    }
+#endif
+
     // =====================================================================
     //  Helpers you can use for tower placement, enemy waypoints, etc.
     // =====================================================================
@@ -232,16 +246,11 @@ public class RoadPathRenderer : MonoBehaviour
             if (PlaceTile(root, cells[i], mask, lookup)) placed++;
         }
 
-<<<<<<< HEAD
-        Debug.Log("RoadPathRenderer: placed " + placed + " of " + cells.Count + " road tiles.");
+        if (Application.isPlaying)
+            Debug.Log("RoadPathRenderer: placed " + placed + " of " + cells.Count + " road tiles.");
 
         BuildCore(root);
         IsBuilt = true;
-=======
-        if (Application.isPlaying)
-            Debug.Log("RoadPathRenderer: placed " + placed + " of " + roadCells + " road tiles.");
-
-        BuildCore(root, lookup);
 
         // In edit mode the drawing is only a preview: don't save it into the scene
         if (!Application.isPlaying) HidePreview(root);
@@ -257,20 +266,12 @@ public class RoadPathRenderer : MonoBehaviour
     {
         foreach (var t in root.GetComponentsInChildren<Transform>(true))
             t.gameObject.hideFlags = HideFlags.DontSaveInEditor | HideFlags.NotEditable;
->>>>>>> Tom-UI
     }
 
     /// <summary>True once the grid is fitted and the road is drawn, so the corner positions are final.</summary>
     public bool IsBuilt { get; private set; }
 
-<<<<<<< HEAD
-    /// <summary>The core object on the last cell of the path (null if there is none).</summary>
-    public Transform Core { get; private set; }
-
     void BuildCore(Transform root)
-=======
-    void BuildCore(Transform root, Dictionary<string, Sprite> lookup)
->>>>>>> Tom-UI
     {
         Core = null;
         if (cells.Count == 0) return;

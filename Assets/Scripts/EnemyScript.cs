@@ -11,13 +11,16 @@ public class EnemyScript : MonoBehaviour
     private Vector3[] waypoints = new Vector3[0];
 
     private NextPointData next;
-    public float CurrentHealth { get; private set; }
     public float Speed => enemyData != null && enemyData.Speed > 0 ? enemyData.Speed : FallbackSpeed;
 
     void Awake()
     {
         next = GetComponent<NextPointData>();
-        CurrentHealth = enemyData != null ? enemyData.Health : 1f;
+    }
+
+    void Start()
+    {
+        enemyData.CurrentHealth = enemyData.MaxHealth;
     }
 
     public void SetPath(Vector3[] roadPoints)
@@ -27,8 +30,8 @@ public class EnemyScript : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        CurrentHealth -= amount;
-        if (CurrentHealth <= 0)
+        enemyData.CurrentHealth -= amount;
+        if (enemyData.CurrentHealth <= 0)
         {
             Destroy(gameObject);
         }
@@ -46,13 +49,8 @@ public class EnemyScript : MonoBehaviour
     {
         Vector3 target = waypoints[next.NextPointID];
 
-<<<<<<< HEAD
         float step = Speed * Time.fixedDeltaTime;
         transform.position = Vector3.MoveTowards(transform.position, target, step);
-=======
-        // float step = Speed * Time.fixedDeltaTime;
-        // transform.position = Vector3.MoveTowards(transform.position, target, step);
->>>>>>> Tom-UI
 
         if (transform.position == target)
         {
@@ -60,17 +58,10 @@ public class EnemyScript : MonoBehaviour
             {
                 next.NextPointID++;
             }
-<<<<<<< HEAD
             // else
             // {
             //     Destroy(gameObject);
             // }
-=======
-            else
-            {
-                Destroy(gameObject);
-            }
->>>>>>> Tom-UI
         }
     }
 }

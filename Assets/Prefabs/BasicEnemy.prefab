@@ -111,7 +111,7 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage:
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -126,7 +126,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 672cd9c6c688a4c0ab81af4320b2f6b0, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFacing
 --- !u!1 &8152447440593364538
 GameObject:
@@ -158,8 +158,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -2.82375, y: 0.94903, z: 0}
-  m_LocalScale: {x: 0.4, y: 0.4, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.5, y: 1.5, z: 3.75}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4371665952802028769}
   m_Father: {fileID: 0}
@@ -190,9 +190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyScript
   enemyData: {fileID: 11400000, guid: d7ce86fce6e7248ba9c14284e31012d6, type: 2}
-  Road: {fileID: 0}
   FallbackSpeed: 3
-  EnemySortingOrder: 10
 --- !u!50 &5233729784165253027
 Rigidbody2D:
   serializedVersion: 5

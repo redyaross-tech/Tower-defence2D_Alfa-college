@@ -85,6 +85,18 @@ public class RoadPathRendererEditor : Editor
             if (GUILayout.Button("Show Level asset")) EditorGUIUtility.PingObject(level);
         }
 
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            bool dirty = EditorUtility.IsDirty(level);
+            if (GUILayout.Button(dirty ? "Save road *" : "Save road", GUILayout.Height(26)))
+                SaveLevel(level);
+            if (GUILayout.Button("Save as new Level", GUILayout.Height(26)))
+                SaveLevelAs(road);
+        }
+
+        if (GUILayout.Button("New empty Level (then paint it)"))
+            NewEmptyLevel(road);
+
         if (!string.IsNullOrEmpty(status))
             EditorGUILayout.HelpBox(status, MessageType.Warning);
 
@@ -296,10 +308,90 @@ public class RoadPathRendererEditor : Editor
         SceneView.RepaintAll();
     }
 
+    // Writes the painted road (stored in the Level asset) to disk
+    void SaveLevel(LevelData level)
+    {
+        EditorUtility.SetDirty(level);
+        AssetDatabase.SaveAssetIfDirty(level);
+        status = "";
+        Debug.Log("RoadPathRenderer: saved road (" + level.pathCells.Count + " cells) to " +
+                  AssetDatabase.GetAssetPath(level), level);
+    }
+
+    // Copies the current Level (grid, road, start settings) into a new file (Stage2, Stage3, ...)
+    // next to the current one, attaches it to the RoadPathRenderer and draws it.
+    void SaveLevelAs(RoadPathRenderer road)
+    {
+        LevelData source = road.level;
+
+        var copy = Instantiate(source);   // same type (LevelData), same values
+        copy.pathCells = new List<Vector2Int>(source.pathCells);
+
+        CreateAndAttach(road, copy, NextLevelPath(source));
+    }
+
+    // Creates an empty Level with the same grid and start settings, attaches it and turns painting on
+    void NewEmptyLevel(RoadPathRenderer road)
+    {
+        LevelData source = road.level;
+
+        var level = Instantiate(source);
+        level.pathCells = new List<Vector2Int>();
+
+        CreateAndAttach(road, level, NextLevelPath(source));
+        paintMode = true;
+        SceneView.RepaintAll();
+    }
+
+    void CreateAndAttach(RoadPathRenderer road, LevelData level, string path)
+    {
+        AssetDatabase.CreateAsset(level, path);
+        AssetDatabase.SaveAssets();
+
+        Undo.RecordObject(road, "Assign level");
+        road.level = level;
+        EditorUtility.SetDirty(road);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(road.gameObject.scene);
+
+        status = "";
+        road.Rebuild();
+        Repaint();
+        SceneView.RepaintAll();
+        EditorGUIUtility.PingObject(level);
+        Debug.Log("RoadPathRenderer: created level " + path + " and attached it.", level);
+    }
+
+    // Where saved road (LevelData) files go
+    const string LevelsFolder = "Assets/ScriptableObjects/Levels";
+
+    static void EnsureLevelsFolder()
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/ScriptableObjects"))
+            AssetDatabase.CreateFolder("Assets", "ScriptableObjects");
+        if (!AssetDatabase.IsValidFolder(LevelsFolder))
+            AssetDatabase.CreateFolder("Assets/ScriptableObjects", "Levels");
+    }
+
+    // First "StageN" name not used by any LevelData in the project, inside the Levels folder
+    static string NextLevelPath(LevelData nextTo)
+    {
+        EnsureLevelsFolder();
+
+        var used = new HashSet<string>();
+        foreach (string guid in AssetDatabase.FindAssets("t:LevelData"))
+            used.Add(System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guid)));
+
+        int n = 1;
+        while (used.Contains("Stage" + n) ||
+               AssetDatabase.LoadAssetAtPath<Object>(LevelsFolder + "/Stage" + n + ".asset") != null) n++;
+        return LevelsFolder + "/Stage" + n + ".asset";
+    }
+
     void CreateLevel(RoadPathRenderer road, bool fromFallbackPath)
     {
+        EnsureLevelsFolder();
         string path = EditorUtility.SaveFilePanelInProject(
-            "Create Level", "Stage1", "asset", "Where should the level be saved?");
+            "Create Level", "Stage1", "asset", "Where should the level be saved?", LevelsFolder);
         if (string.IsNullOrEmpty(path)) return;
 
         var level = CreateInstance<LevelData>();
