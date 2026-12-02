@@ -46,8 +46,13 @@ public class EnemyScript : MonoBehaviour
     {
         Vector3 target = waypoints[next.NextPointID];
 
+<<<<<<< HEAD
         float step = Speed * Time.fixedDeltaTime;
         transform.position = Vector3.MoveTowards(transform.position, target, step);
+=======
+        // float step = Speed * Time.fixedDeltaTime;
+        // transform.position = Vector3.MoveTowards(transform.position, target, step);
+>>>>>>> Tom-UI
 
         if (transform.position == target)
         {
@@ -55,10 +60,17 @@ public class EnemyScript : MonoBehaviour
             {
                 next.NextPointID++;
             }
+<<<<<<< HEAD
             // else
             // {
             //     Destroy(gameObject);
             // }
+=======
+            else
+            {
+                Destroy(gameObject);
+            }
+>>>>>>> Tom-UI
         }
     }
 }

@@ -2,20 +2,27 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Draws the stage path with road tile sprites (Road_ES, Road_EW, ...).
+/// Draws a level's road with tile sprites (Road_ES, Road_EW, ...) and puts the core at the end.
+///
+/// The level comes from a LevelData asset (Create > Tower Defense > Level Data).
+/// With a Level assigned you can paint the road in the Scene view (see RoadPathRendererEditor).
+/// Without one, the fallback "Corners" list at the bottom is used (the old Stage 1 layout).
 ///
 /// Sprite names use the directions the road connects, always in the order N, E, S, W:
 ///   Road_EW = straight east-west     Road_NS = straight north-south
 ///   Road_ES, Road_SW, Road_NW, Road_NE = the four curves
-/// You only NEED Road_EW and Road_ES. Any tile you don't have is made by rotating those
-/// two (a sprite with the exact name always wins, so you can add the others later).
+/// You only NEED Road_EW and Road_ES. Any tile you don't have is made by rotating those two
+/// (a sprite with the exact name always wins).
 ///
-/// Setup: add this to an empty GameObject at position 0,0,0 (scale 1), drag your road
-/// sprites into "Road Sprites", press Play.
-/// Only draws. It doesn't spawn or move anything.
+/// Setup: add this to an empty GameObject at position 0,0,0 (scale 1), drag your road sprites
+/// into "Road Sprites", press Play. It only draws. It doesn't spawn or move anything.
 /// </summary>
 public class RoadPathRenderer : MonoBehaviour
 {
+    [Header("Level")]
+    [Tooltip("The level to draw. If empty, the fallback 'Corners' list at the bottom is used.")]
+    public LevelData level;
+
     [Header("Road sprites (drag all Road_* sprites here)")]
     public Sprite[] roadSprites;
 
@@ -25,6 +32,7 @@ public class RoadPathRenderer : MonoBehaviour
     public TowerDefenseUI ui;
     [Tooltip("Used when no UI is assigned: fits the grid to the main camera, leaving room for your HUD.")]
     public bool autoFitToCamera = true;
+    [Tooltip("Grid size when no Level is assigned (a Level has its own).")]
     public int gridColumns = 13;
     public int gridRows = 8;
     [Range(0f, 0.5f)] public float reservedRight = 0.156f;  // side panel: 300 / 1920
@@ -46,7 +54,7 @@ public class RoadPathRenderer : MonoBehaviour
     [Tooltip("1 = exactly one cell wide. Raise it if the glow gets cut off or the core looks small.")]
     public float coreScale = 1.2f;
 
-    [Header("Stage 1 path: corner cells (column, row). Row 0 = bottom. First = spawn, last = goal.")]
+    [Header("Fallback path (used when no Level is assigned): corner cells (column, row)")]
     public Vector2Int[] corners =
     {
         new Vector2Int(0, 3),   // spawn
@@ -72,6 +80,13 @@ public class RoadPathRenderer : MonoBehaviour
     readonly List<Vector2Int> cells = new List<Vector2Int>();
     readonly HashSet<Vector2Int> pathCells = new HashSet<Vector2Int>();
 
+    /// <summary>The core object on the last cell of the path (null if there is none).</summary>
+    public Transform Core { get; private set; }
+
+    /// <summary>Grid size: from the Level if there is one, otherwise from this component.</summary>
+    public int GridColumns { get { return level != null ? level.gridColumns : gridColumns; } }
+    public int GridRows { get { return level != null ? level.gridRows : gridRows; } }
+
     System.Collections.IEnumerator Start()
     {
         if (ui != null)
@@ -87,28 +102,6 @@ public class RoadPathRenderer : MonoBehaviour
         }
 
         Build();
-    }
-
-    // Fits the grid inside a UI rectangle (Overlay canvas: its world corners are screen pixels)
-    void FitToRect(RectTransform rect)
-    {
-        var cam = Camera.main;
-        if (cam == null || !cam.orthographic || rect == null)
-        {
-            Debug.LogWarning("RoadPathRenderer: needs an orthographic camera tagged MainCamera and a UI play area.");
-            return;
-        }
-
-        var corners = new Vector3[4];
-        rect.GetWorldCorners(corners);   // 0 = bottom-left, 2 = top-right
-        Vector3 bl = cam.ScreenToWorldPoint(new Vector3(corners[0].x, corners[0].y, cam.nearClipPlane));
-        Vector3 tr = cam.ScreenToWorldPoint(new Vector3(corners[2].x, corners[2].y, cam.nearClipPlane));
-
-        float rw = tr.x - bl.x;
-        float rh = tr.y - bl.y;
-        cellSize = Mathf.Min(rw / gridColumns, rh / gridRows);
-        origin = new Vector2(bl.x + (rw - cellSize * gridColumns) / 2f,
-                             bl.y + (rh - cellSize * gridRows) / 2f);
     }
 
     // =====================================================================
@@ -133,42 +126,86 @@ public class RoadPathRenderer : MonoBehaviour
         return pathCells.Contains(c);
     }
 
-    /// <summary>World positions of the corner cells (spawn ... goal), in order.</summary>
+    /// <summary>World positions of the spawn, the turns and the core, in order. Enemies walk between these.</summary>
     public Vector3[] GetCornerWorldPositions()
     {
-        var pts = new Vector3[corners.Length];
-        for (int i = 0; i < pts.Length; i++) pts[i] = CellToWorld(corners[i]);
+        IList<Vector2Int> list = level != null ? (IList<Vector2Int>)level.GetCorners() : corners;
+
+        var pts = new Vector3[list.Count];
+        for (int i = 0; i < pts.Length; i++) pts[i] = CellToWorld(list[i]);
         return pts;
     }
 
     // =====================================================================
-    //  Building
+    //  Fitting the grid
     // =====================================================================
 
+    // Fits the grid inside a UI rectangle (Overlay canvas: its world corners are screen pixels)
+    void FitToRect(RectTransform rect)
+    {
+        var cam = Camera.main;
+        if (cam == null || !cam.orthographic || rect == null)
+        {
+            Debug.LogWarning("RoadPathRenderer: needs an orthographic camera tagged MainCamera and a UI play area.");
+            return;
+        }
+
+        var screenCorners = new Vector3[4];
+        rect.GetWorldCorners(screenCorners);   // 0 = bottom-left, 2 = top-right
+        Vector3 bl = cam.ScreenToWorldPoint(new Vector3(screenCorners[0].x, screenCorners[0].y, cam.nearClipPlane));
+        Vector3 tr = cam.ScreenToWorldPoint(new Vector3(screenCorners[2].x, screenCorners[2].y, cam.nearClipPlane));
+
+        float rw = tr.x - bl.x;
+        float rh = tr.y - bl.y;
+        cellSize = Mathf.Min(rw / GridColumns, rh / GridRows);
+        origin = new Vector2(bl.x + (rw - cellSize * GridColumns) / 2f,
+                             bl.y + (rh - cellSize * GridRows) / 2f);
+    }
+
     [ContextMenu("Fit Grid To Main Camera")]
-    void FitToCamera()
+    void FitToCameraMenu()
+    {
+        FitToCamera();
+    }
+
+    /// <summary>Fits the grid to the main camera, leaving room for the HUD.</summary>
+    public void FitToCamera(bool quiet = false)
     {
         var cam = Camera.main;
         if (cam == null || !cam.orthographic)
         {
-            Debug.LogWarning("RoadPathRenderer: needs an orthographic camera tagged MainCamera.");
+            if (!quiet)
+                Debug.LogWarning("RoadPathRenderer: needs an orthographic camera tagged MainCamera.");
             return;
         }
 
         float h = cam.orthographicSize * 2f;
         float w = h * cam.aspect;
 
-        cellSize = Mathf.Min(w * (1f - reservedRight) / gridColumns,
-                             h * (1f - reservedTop) / gridRows);
+        cellSize = Mathf.Min(w * (1f - reservedRight) / GridColumns,
+                             h * (1f - reservedTop) / GridRows);
         origin = new Vector2(cam.transform.position.x - w / 2f,
                              cam.transform.position.y - h / 2f);
+    }
+
+    // =====================================================================
+    //  Building
+    // =====================================================================
+
+    /// <summary>Redraws the road. Works in play mode and in edit mode (used by the Scene-view painter).</summary>
+    public void Rebuild()
+    {
+        if (!Application.isPlaying && autoFitToCamera)
+            FitToCamera(true);
+
+        Build();
     }
 
     /// <summary>Draws (or redraws) the road.</summary>
     public void Build()
     {
         var old = transform.Find("Road");
-        if (old != null) Destroy(old.gameObject);
+        if (old != null) RemoveObject(old.gameObject);
 
         var root = new GameObject("Road").transform;
         root.SetParent(transform, false);
@@ -184,7 +221,7 @@ public class RoadPathRenderer : MonoBehaviour
         if (lookup.Count == 0)
             Debug.LogWarning("RoadPathRenderer: 'Road Sprites' is empty. Drag your Road_* sprites into it.");
 
-        ExpandPath();
+        RefreshPath();
 
         int placed = 0;
         for (int i = 0; i < cells.Count; i++)
@@ -195,19 +232,45 @@ public class RoadPathRenderer : MonoBehaviour
             if (PlaceTile(root, cells[i], mask, lookup)) placed++;
         }
 
+<<<<<<< HEAD
         Debug.Log("RoadPathRenderer: placed " + placed + " of " + cells.Count + " road tiles.");
 
         BuildCore(root);
         IsBuilt = true;
+=======
+        if (Application.isPlaying)
+            Debug.Log("RoadPathRenderer: placed " + placed + " of " + roadCells + " road tiles.");
+
+        BuildCore(root, lookup);
+
+        // In edit mode the drawing is only a preview: don't save it into the scene
+        if (!Application.isPlaying) HidePreview(root);
+    }
+
+    static void RemoveObject(GameObject go)
+    {
+        if (Application.isPlaying) Destroy(go);
+        else DestroyImmediate(go);
+    }
+
+    static void HidePreview(Transform root)
+    {
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            t.gameObject.hideFlags = HideFlags.DontSaveInEditor | HideFlags.NotEditable;
+>>>>>>> Tom-UI
     }
 
     /// <summary>True once the grid is fitted and the road is drawn, so the corner positions are final.</summary>
     public bool IsBuilt { get; private set; }
 
+<<<<<<< HEAD
     /// <summary>The core object on the last cell of the path (null if there is none).</summary>
     public Transform Core { get; private set; }
 
     void BuildCore(Transform root)
+=======
+    void BuildCore(Transform root, Dictionary<string, Sprite> lookup)
+>>>>>>> Tom-UI
     {
         Core = null;
         if (cells.Count == 0) return;
@@ -250,37 +313,20 @@ public class RoadPathRenderer : MonoBehaviour
         sr.color = backgroundColor;
         sr.sortingOrder = sortingOrder - 5;   // well behind the road tiles
 
-        float w = gridColumns * cellSize;
-        float h = gridRows * cellSize;
+        float w = GridColumns * cellSize;
+        float h = GridRows * cellSize;
         go.transform.position = new Vector3(origin.x + w / 2f, origin.y + h / 2f, 0f);
         go.transform.localScale = new Vector3(w, h, 1f);
     }
 
-    // Turns the corner list into every cell along the path
-    void ExpandPath()
+    // Collects every cell of the path (from the Level, or from the fallback corners)
+    void RefreshPath()
     {
         cells.Clear();
         pathCells.Clear();
-        if (corners.Length == 0) return;
 
-        cells.Add(corners[0]);
-        for (int i = 1; i < corners.Length; i++)
-        {
-            var from = corners[i - 1];
-            var to = corners[i];
-
-            if (from.x != to.x && from.y != to.y)
-                Debug.LogWarning("RoadPathRenderer: corners " + (i - 1) + " and " + i +
-                                 " are not in a straight line (same column or same row).");
-
-            var step = new Vector2Int(System.Math.Sign(to.x - from.x), System.Math.Sign(to.y - from.y));
-            var c = from;
-            while (c != to)
-            {
-                c += step;
-                cells.Add(c);
-            }
-        }
+        if (level != null) cells.AddRange(level.pathCells);
+        else cells.AddRange(LevelData.ExpandCorners(corners));
 
         foreach (var c in cells) pathCells.Add(c);
     }

@@ -7,5 +7,9 @@ public class SOEnemyData : ScriptableObject
     public string Name;
     public float Health;
     public float Speed;
+<<<<<<< HEAD
     public int Damage;
+=======
+    public float Damage;
+>>>>>>> Tom-UI
 }

@@ -119,7 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+<<<<<<< HEAD
 --- !u!1 &46461825
+=======
+--- !u!1 &132444644
+>>>>>>> Tom-UI
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,15 +131,24 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+<<<<<<< HEAD
   - component: {fileID: 46461826}
   - component: {fileID: 46461827}
   m_Layer: 0
   m_Name: KeyPoint_7
   m_TagString: KeyPoint
+=======
+  - component: {fileID: 132444646}
+  - component: {fileID: 132444645}
+  m_Layer: 0
+  m_Name: TowerBuilder
+  m_TagString: Untagged
+>>>>>>> Tom-UI
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+<<<<<<< HEAD
 --- !u!4 &46461826
 Transform:
   m_ObjectHideFlags: 0
@@ -152,16 +165,20 @@ Transform:
   m_Father: {fileID: 256950533}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &46461827
+=======
+--- !u!114 &132444645
+>>>>>>> Tom-UI
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 46461825}
+  m_GameObject: {fileID: 132444644}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 29ffb3e0cd395bb45a7284168dcf8b81, type: 3}
+  m_Script: {fileID: 11500000, guid: d6ebfaec6ea03574b89bcd6518aa85a6, type: 3}
   m_Name: 
+<<<<<<< HEAD
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
   KeyPointId: 7
 --- !u!1 &104471982
@@ -195,11 +212,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
   KeyPointId: 3
 --- !u!4 &104471984
+=======
+  m_EditorClassIdentifier: Assembly-CSharp::TowerBuilder
+  road: {fileID: 1214824181}
+  ui: {fileID: 1311997227}
+  cam: {fileID: 1559824206}
+  towerPrefabs:
+  - {fileID: 6756958451028946995, guid: acd37c8c5b0deed44a2375af6df60196, type: 3}
+  fillOfCell: 0.85
+  towerSortingOrder: 5
+  canBuildColor: {r: 0.4, g: 1, b: 0.4, a: 0.65}
+  cannotBuildColor: {r: 1, g: 0.3, b: 0.3, a: 0.65}
+  keepSelectedAfterBuilding: 0
+--- !u!4 &132444646
+>>>>>>> Tom-UI
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 104471982}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
@@ -539,6 +571,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
   KeyPointId: 12
+=======
+  m_GameObject: {fileID: 132444644}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.99802, y: 1.61549, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+>>>>>>> Tom-UI
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -647,6 +690,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+<<<<<<< HEAD
 --- !u!1 &670787011
 GameObject:
   m_ObjectHideFlags: 0
@@ -827,6 +871,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
   KeyPointId: 4
+=======
+>>>>>>> Tom-UI
 --- !u!1 &1214824177
 GameObject:
   m_ObjectHideFlags: 0
@@ -872,7 +918,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21fbd4a6e77901e41be6fb5c9616260b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WavesScript
-  BasicEnemyPrefab: {fileID: 8152447440593364538, guid: 83df7d77af4e9da4882482233a78d218, type: 3}
 --- !u!114 &1214824180
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -885,6 +930,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00daf67987d27124c9344fc12f4d0937, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyScript
+<<<<<<< HEAD
   BasicEnemyPrefab: {fileID: 409128453606730649, guid: 4d9c3de74c3ae1748a35df2fbe66ecdc, type: 3}
   SpawnPoint: {fileID: 712758028}
   EndPoint: {fileID: 770311003}
@@ -921,11 +967,17 @@ Transform:
   m_Father: {fileID: 256950533}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1235993013
+=======
+  enemyData: {fileID: 0}
+  FallbackSpeed: 3
+--- !u!114 &1214824181
+>>>>>>> Tom-UI
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 1235993011}
   m_Enabled: 1
   m_EditorHideFlags: 0
@@ -933,6 +985,49 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
   KeyPointId: 5
+=======
+  m_GameObject: {fileID: 1214824177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a858dd31ebe00924d9b76b4bf39c6dcc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoadPathRenderer
+  level: {fileID: 11400000, guid: eca27e35ad121fd43868b65f502ccd44, type: 2}
+  roadSprites:
+  - {fileID: 21300000, guid: ced4d6593a895cd89fbcbeae61d2fb97, type: 3}
+  - {fileID: 21300000, guid: a6598489f93657eb8ae0e77c87c271be, type: 3}
+  - {fileID: 21300000, guid: f549eaec280f54a8b54677bf9ae0bfcb, type: 3}
+  ui: {fileID: 1311997227}
+  autoFitToCamera: 1
+  gridColumns: 13
+  gridRows: 8
+  reservedRight: 0.156
+  reservedTop: 0.065
+  origin: {x: -33.78555, y: -19}
+  cellSize: 4.386924
+  sortingOrder: -10
+  drawBackground: 1
+  backgroundColor: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
+  coreSprite: {fileID: 0}
+  coreScale: 1.2
+  coreReplacesLastTile: 1
+  corners:
+  - {x: 0, y: 3}
+  - {x: 2, y: 3}
+  - {x: 2, y: 0}
+  - {x: 4, y: 0}
+  - {x: 4, y: 3}
+  - {x: 8, y: 3}
+  - {x: 8, y: 2}
+  - {x: 10, y: 2}
+  - {x: 10, y: 5}
+  - {x: 0, y: 5}
+  - {x: 0, y: 7}
+  - {x: 12, y: 7}
+  - {x: 12, y: 0}
+  - {x: 6, y: 0}
+  - {x: 6, y: 1}
+>>>>>>> Tom-UI
 --- !u!1 &1311997222
 GameObject:
   m_ObjectHideFlags: 0
@@ -1079,7 +1174,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1391390902}
   - component: {fileID: 1391390901}
-  - component: {fileID: 1391390900}
+  - component: {fileID: 1391390903}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -1087,26 +1182,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1391390900
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1391390899}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.StandaloneInputModule
-  m_SendPointerHoverToParent: 1
-  m_HorizontalAxis: Horizontal
-  m_VerticalAxis: Vertical
-  m_SubmitButton: Submit
-  m_CancelButton: Cancel
-  m_InputActionsPerSecond: 10
-  m_RepeatDelay: 0.5
-  m_ForceModuleActive: 0
 --- !u!114 &1391390901
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1137,6 +1212,40 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+<<<<<<< HEAD
+=======
+--- !u!114 &1391390903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391390899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_CancelAction: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+>>>>>>> Tom-UI
 --- !u!1 &1559824204
 GameObject:
   m_ObjectHideFlags: 0
@@ -1274,6 +1383,7 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+<<<<<<< HEAD
 --- !u!1 &1988086030
 GameObject:
   m_ObjectHideFlags: 0
@@ -1364,6 +1474,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeyPointID
   KeyPointId: 9
+=======
+>>>>>>> Tom-UI
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1373,4 +1485,8 @@ SceneRoots:
   - {fileID: 1311997226}
   - {fileID: 1391390902}
   - {fileID: 1214824178}
+<<<<<<< HEAD
   - {fileID: 256950533}
+=======
+  - {fileID: 132444646}
+>>>>>>> Tom-UI
