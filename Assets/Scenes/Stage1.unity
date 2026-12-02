@@ -357,7 +357,6 @@ MonoBehaviour:
   roadSprites:
   - {fileID: 21300000, guid: ced4d6593a895cd89fbcbeae61d2fb97, type: 3}
   - {fileID: 21300000, guid: a6598489f93657eb8ae0e77c87c271be, type: 3}
-  - {fileID: 21300000, guid: a6598489f93657eb8ae0e77c87c271be, type: 3}
   - {fileID: 21300000, guid: f549eaec280f54a8b54677bf9ae0bfcb, type: 3}
   ui: {fileID: 1311997227}
   autoFitToCamera: 1
