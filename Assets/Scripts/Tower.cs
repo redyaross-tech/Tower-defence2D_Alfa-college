@@ -4,14 +4,14 @@ using UnityEngine;
 public class Tower : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private CircleCollider2D rangeCollider;
+    [SerializeField] private SOTowerScript towerData;
     [SerializeField] private GameObject projectilePrefab;
+    [SerializeField] private CircleCollider2D rangeCollider;
 
     [Header("Settings")]
-    [SerializeField] private float range;
-    [SerializeField] private string targetedTag = "Enemy";
-    [SerializeField] private int damage;
-    [SerializeField] private float fireRate = 1f;
+    // [SerializeField] private float range;
+    // [SerializeField] private int damage;
+    // [SerializeField] private float fireRate = 1f;
 
     private readonly List<GameObject> enemiesInRange = new();
     private float cooldown;
@@ -20,13 +20,13 @@ public class Tower : MonoBehaviour
     {
         if (rangeCollider != null)
         {
-            rangeCollider.radius = range;
+            rangeCollider.radius = towerData.Range;
         }
     }
 
     void Awake()
     {
-        rangeCollider.radius = range;
+        rangeCollider.radius = towerData.Range;
     }
 
     void Update()
@@ -36,14 +36,14 @@ public class Tower : MonoBehaviour
 
     public void OnEnemyEnter(Collider2D other)
     {
-        if (!other.CompareTag(targetedTag)) return;
+        if (!other.CompareTag("Enemy")) return;
 
         enemiesInRange.Add(other.gameObject);
     }
 
     public void OnEnemyExit(Collider2D other)
     {
-        if (!other.CompareTag(targetedTag)) return;
+        if (!other.CompareTag("Enemy")) return;
 
         enemiesInRange.Remove(other.gameObject);
     }
@@ -65,12 +65,12 @@ public class Tower : MonoBehaviour
         if (target == null) return;
 
         Shoot(target);
-        cooldown = 1f / fireRate;
+        cooldown = 1f / towerData.FireRate;
     }
 
     void Shoot(GameObject target)
     {
         GameObject projectile = Instantiate(projectilePrefab, transform.position, Quaternion.identity);
-        projectile.GetComponent<Projectile>().SetTarget(target, damage);
+        projectile.GetComponent<Projectile>().SetTarget(target, towerData.Damage);
     }
 }

@@ -239,9 +239,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 781085d4226dc491f899e8e8cfca4c83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tower
-  rangeCollider: {fileID: 167503522261826822}
+  towerData: {fileID: 11400000, guid: 1e4f50122b3844c7f82b1dea8e3cbaa3, type: 2}
   projectilePrefab: {fileID: 1510744844490140189, guid: 945b22332d57743948771b28feeb4155, type: 3}
-  range: 2.5
-  targetedTag: Enemy
-  damage: 1
-  fireRate: 1
+  rangeCollider: {fileID: 167503522261826822}

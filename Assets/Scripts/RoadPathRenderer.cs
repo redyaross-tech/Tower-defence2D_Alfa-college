@@ -41,14 +41,10 @@ public class RoadPathRenderer : MonoBehaviour
     public Color backgroundColor = new Color32(58, 64, 72, 255);
 
     [Header("Core (always drawn on the last cell of the path)")]
-    [Tooltip("Drag the 'Energiekern' sprite here. If you leave it empty, a sprite named " +
-             "'Energiekern' in Road Sprites is used.")]
-    public Sprite coreSprite;
+    [Tooltip("Drag the Base prefab here. It is spawned on the last cell of the path.")]
+    public GameObject basePrefab;
     [Tooltip("1 = exactly one cell wide. Raise it if the glow gets cut off or the core looks small.")]
     public float coreScale = 1.2f;
-    [Tooltip("On: the last cell has no road tile, so the road ends and the core sits at the end of it " +
-             "instead of on top of the road.")]
-    public bool coreReplacesLastTile = true;
 
     [Header("Stage 1 path: corner cells (column, row). Row 0 = bottom. First = spawn, last = goal.")]
     public Vector2Int[] corners =
@@ -190,60 +186,50 @@ public class RoadPathRenderer : MonoBehaviour
 
         ExpandPath();
 
-        // The core sits on the last cell. When there is a core, that cell gets no road tile,
-        // so the road runs up to the core and ends there.
-        bool coreOnLastCell = coreReplacesLastTile && ResolveCoreSprite(lookup) != null;
-        int roadCells = cells.Count - (coreOnLastCell ? 1 : 0);
-
         int placed = 0;
-        for (int i = 0; i < roadCells; i++)
+        for (int i = 0; i < cells.Count; i++)
         {
             int mask = 0;
             if (i > 0) mask |= Direction(cells[i], cells[i - 1]);
-            if (i < cells.Count - 1) mask |= Direction(cells[i], cells[i + 1]);   // still connects to the core cell
+            if (i < cells.Count - 1) mask |= Direction(cells[i], cells[i + 1]);
             if (PlaceTile(root, cells[i], mask, lookup)) placed++;
         }
 
-        Debug.Log("RoadPathRenderer: placed " + placed + " of " + roadCells + " road tiles.");
+        Debug.Log("RoadPathRenderer: placed " + placed + " of " + cells.Count + " road tiles.");
 
-        BuildCore(root, lookup);
+        BuildCore(root);
+        IsBuilt = true;
     }
 
-    // The sprite used for the core: the field, or a sprite named "Energiekern" in Road Sprites
-    Sprite ResolveCoreSprite(Dictionary<string, Sprite> lookup)
-    {
-        Sprite sprite = coreSprite;
-        if (sprite == null) lookup.TryGetValue("Energiekern", out sprite);
-        return sprite;
-    }
+    /// <summary>True once the grid is fitted and the road is drawn, so the corner positions are final.</summary>
+    public bool IsBuilt { get; private set; }
 
     /// <summary>The core object on the last cell of the path (null if there is none).</summary>
     public Transform Core { get; private set; }
 
-    void BuildCore(Transform root, Dictionary<string, Sprite> lookup)
+    void BuildCore(Transform root)
     {
         Core = null;
         if (cells.Count == 0) return;
 
-        Sprite sprite = ResolveCoreSprite(lookup);
-
-        if (sprite == null)
+        if (basePrefab == null)
         {
-            Debug.LogWarning("RoadPathRenderer: no core sprite. Drag 'Energiekern' into 'Core Sprite'.");
+            Debug.LogWarning("RoadPathRenderer: no base prefab. Drag the 'Base' prefab into 'Base Prefab'.");
             return;
         }
 
-        var go = new GameObject("Core");
-        go.transform.SetParent(root, false);
+        var go = Instantiate(basePrefab, root, false);
+        go.name = "Core";
         go.transform.position = CellToWorld(cells[cells.Count - 1]);   // the end of the path
 
-        // Scale so the sprite is coreScale cells wide
-        float spriteSize = Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
-        go.transform.localScale = Vector3.one * (cellSize * coreScale / spriteSize);
-
-        var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.sortingOrder = sortingOrder + 3;   // above the road, below enemies (their order is 0 or more)
+        // Scale so the prefab's sprite is coreScale cells wide
+        var sr = go.GetComponentInChildren<SpriteRenderer>();
+        if (sr != null && sr.sprite != null)
+        {
+            float spriteSize = Mathf.Max(sr.sprite.bounds.size.x, sr.sprite.bounds.size.y);
+            go.transform.localScale = Vector3.one * (cellSize * coreScale / spriteSize);
+            sr.sortingOrder = sortingOrder + 3;   // above the road, below enemies (their order is 0 or more)
+        }
 
         Core = go.transform;
     }
