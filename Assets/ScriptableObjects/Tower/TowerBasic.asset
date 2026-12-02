@@ -15,5 +15,5 @@ MonoBehaviour:
   basicPref: {fileID: 6756958451028946995, guid: acd37c8c5b0deed44a2375af6df60196, type: 3}
   Name: TowerBasic
   Range: 2.5
-  Damage: 1
-  FireRate: 1
+  Damage: 2
+  FireRate: 5

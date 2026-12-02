@@ -14,7 +14,6 @@ public class WaveSpawnerManager : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private int amount;
     [SerializeField] private float delay;
-    [SerializeField] private int enemySortingOrder = 10;
 
     private readonly List<GameObject> spawnedEnemies = new();
 

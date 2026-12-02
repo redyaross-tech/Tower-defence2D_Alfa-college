@@ -55,10 +55,10 @@ public class EnemyScript : MonoBehaviour
             {
                 next.NextPointID++;
             }
-            else
-            {
-                Destroy(gameObject);
-            }
+            // else
+            // {
+            //     Destroy(gameObject);
+            // }
         }
     }
 }
