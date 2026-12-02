@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyScript : MonoBehaviour
 {
-    public SOEnemyData enemyData;
+    // public SOEnemyData enemyData;
 
     [Header("Fallbacks")]
     [Tooltip("Used when the enemy's EnemyData.Speed is 0 or missing, so enemies never stand still.")]
@@ -12,12 +12,12 @@ public class EnemyScript : MonoBehaviour
 
     private NextPointData next;
     public float CurrentHealth { get; private set; }
-    public float Speed => enemyData != null && enemyData.Speed > 0 ? enemyData.Speed : FallbackSpeed;
+    // public float Speed => enemyData != null && enemyData.Speed > 0 ? enemyData.Speed : FallbackSpeed;
 
     void Awake()
     {
         next = GetComponent<NextPointData>();
-        CurrentHealth = enemyData != null ? enemyData.Health : 1f;
+        // CurrentHealth = enemyData != null ? enemyData.Health : 1f;
     }
 
     public void SetPath(Vector3[] roadPoints)
@@ -46,8 +46,8 @@ public class EnemyScript : MonoBehaviour
     {
         Vector3 target = waypoints[next.NextPointID];
 
-        float step = Speed * Time.fixedDeltaTime;
-        transform.position = Vector3.MoveTowards(transform.position, target, step);
+        // float step = Speed * Time.fixedDeltaTime;
+        // transform.position = Vector3.MoveTowards(transform.position, target, step);
 
         if (transform.position == target)
         {
