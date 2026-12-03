@@ -314,6 +314,7 @@ MonoBehaviour:
   road: {fileID: 1214824181}
   ui: {fileID: 1311997227}
   amount: 5
+  additionalEnemiesPerWave: 1
   delay: 1
 --- !u!4 &896348143
 Transform:
@@ -387,7 +388,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a858dd31ebe00924d9b76b4bf39c6dcc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoadPathRenderer
-  level: {fileID: 11400000, guid: d608ce3291e4a4318851ebddd1c58635, type: 2}
+  level: {fileID: 11400000, guid: eca27e35ad121fd43868b65f502ccd44, type: 2}
   roadSprites:
   - {fileID: 21300000, guid: ced4d6593a895cd89fbcbeae61d2fb97, type: 3}
   - {fileID: 21300000, guid: a6598489f93657eb8ae0e77c87c271be, type: 3}
@@ -398,8 +399,8 @@ MonoBehaviour:
   gridRows: 8
   reservedRight: 0.156
   reservedTop: 0.065
-  origin: {x: -33.782417, y: -19}
-  cellSize: 4.386517
+  origin: {x: -38.45467, y: -19}
+  cellSize: 4.44125
   sortingOrder: -10
   drawBackground: 1
   backgroundColor: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}

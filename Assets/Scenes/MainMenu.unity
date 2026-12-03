@@ -735,7 +735,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293847256
+    rgba: 4292405486
   m_fontColor: {r: 0.93333334, g: 0.9098039, b: 0.84705883, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1000,7 +1000,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TOWER DEFENSE
+  m_text: arachnid invasion
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1009,7 +1009,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293822787
+    rgba: 4282616302
   m_fontColor: {r: 0.93333334, g: 0.5372549, b: 0.2627451, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1027,8 +1027,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44
-  m_fontSizeBase: 44
+  m_fontSize: 39
+  m_fontSizeBase: 39
   m_fontWeight: 700
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1267,7 +1267,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4293847256
+    rgba: 4292405486
   m_fontColor: {r: 0.93333334, g: 0.9098039, b: 0.84705883, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2200,7 +2200,7 @@ RectTransform:
   m_GameObject: {fileID: 1205662479}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1229253408}
@@ -2416,39 +2416,12 @@ MonoBehaviour:
   titleHeight: 200
   padding: 54
   spacing: 24
-  backgroundColor:
-    r: 0.03137255
-    g: 0.050980393
-    b: 0.07058824
-    a: 1
-  panelColor:
-    r: 0.078431375
-    g: 0.11372549
-    b: 0.14509805
-    a: 1
-  buttonColor:
-    r: 0.14509805
-    g: 0.19215687
-    b: 0.21960784
-    a: 1
-  buttonHover:
-    r: 0.93333334
-    g: 0.5372549
-    b: 0.2627451
-    a: 1
-  buttonPressed:
-    r: 0.74509805
-    g: 0.3254902
-    b: 0.16862746
-    a: 1
-  buttonText:
-    r: 0.93333334
-    g: 0.9098039
-    b: 0.84705883
-    a: 1
-  stageButtons: []
-  stageLabels: []
-  built: 0
+  backgroundColor: {r: 0.03137255, g: 0.050980393, b: 0.07058824, a: 1}
+  panelColor: {r: 0.078431375, g: 0.11372549, b: 0.14509805, a: 1}
+  buttonColor: {r: 0.14509805, g: 0.19215687, b: 0.21960784, a: 1}
+  buttonHover: {r: 0.93333334, g: 0.5372549, b: 0.2627451, a: 1}
+  buttonPressed: {r: 0.74509805, g: 0.3254902, b: 0.16862746, a: 1}
+  buttonText: {r: 0.93333334, g: 0.9098039, b: 0.84705883, a: 1}
 --- !u!1 &1336303810
 GameObject:
   m_ObjectHideFlags: 0
