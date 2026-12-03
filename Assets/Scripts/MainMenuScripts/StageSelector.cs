@@ -1,0 +1,423 @@
+
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
+
+// Explicitly use Unity's UI Button component
+using UIButton = UnityEngine.UI.Button;
+
+/// <summary>
+/// Builds a "Select a Stage" screen at runtime.
+/// Requires TextMeshPro (Window > TextMeshPro > Import TMP Essentials).
+/// </summary>
+[RequireComponent(typeof(Canvas))]
+[RequireComponent(typeof(CanvasScaler))]
+[RequireComponent(typeof(GraphicRaycaster))]
+public class StageSelectUI : MonoBehaviour
+{
+    [Header("Stages")]
+    public int stageCount = 10;
+    public int columns = 5;
+
+    [Tooltip("Stages above this number are locked.")]
+    public int highestUnlockedStage = 10;
+
+    public string title = "Select a Stage";
+
+    [Header("Scene loading (optional)")]
+    public bool loadSceneOnClick = false;
+
+    [Tooltip("{0} is replaced by the stage number.")]
+    public string sceneNameFormat = "Stage{0}";
+
+    [Header("Layout")]
+    public Vector2 panelSize = new Vector2(1380, 780);
+    public float titleHeight = 200f;
+    public float padding = 54f;
+    public float spacing = 24f;
+
+    [Header("Colors")]
+    public Color backgroundColor = new Color32(8, 13, 18, 255);
+    public Color panelColor = new Color32(20, 29, 37, 255);
+    public Color buttonColor = new Color32(37, 49, 56, 255);
+    public Color buttonHover = new Color32(238, 137, 67, 255);
+    public Color buttonPressed = new Color32(190, 83, 43, 255);
+    public Color buttonText = new Color32(238, 232, 216, 255);
+
+    /// <summary>
+    /// Called with the selected stage number (1-based).
+    /// </summary>
+    public event Action<int> OnStageSelected;
+
+    /// <summary>
+    /// Called when the Back button is clicked.
+    /// </summary>
+    public event Action OnBackClicked;
+
+    private UIButton[] stageButtons;
+    private TextMeshProUGUI[] stageLabels;
+    private Image[] stageAccents;
+    private bool built;
+
+    private void Awake()
+    {
+        EnsureBuilt();
+    }
+
+    private void EnsureBuilt()
+    {
+        if (built)
+            return;
+
+        built = true;
+
+        ConfigureCanvas();
+        BuildUI();
+        SetHighestUnlocked(highestUnlockedStage);
+    }
+
+    // =========================================================
+    // Public API
+    // =========================================================
+
+    public void SetHighestUnlocked(int stage)
+    {
+        if (!built)
+        {
+            EnsureBuilt();
+            return;
+        }
+
+        highestUnlockedStage = stage;
+
+        for (int i = 0; i < stageButtons.Length; i++)
+        {
+            bool unlocked = (i + 1) <= stage;
+
+            stageButtons[i].interactable = unlocked;
+            stageLabels[i].alpha = unlocked ? 1f : 0.4f;
+            stageAccents[i].color = unlocked
+                ? new Color32(238, 137, 67, 255)
+                : new Color32(80, 91, 94, 255);
+        }
+    }
+
+    // =========================================================
+    // Canvas configuration
+    // =========================================================
+
+    private void ConfigureCanvas()
+    {
+        GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+
+        CanvasScaler scaler = GetComponent<CanvasScaler>();
+
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+    }
+
+    // =========================================================
+    // Build UI
+    // =========================================================
+
+    private void BuildUI()
+    {
+        // Background
+        RectTransform bg = NewImage(
+            "Background",
+            transform,
+            backgroundColor
+        ).rectTransform;
+
+        Stretch(bg);
+
+        // Main panel
+        RectTransform panel = NewImage(
+            "Panel",
+            transform,
+            panelColor
+        ).rectTransform;
+
+        panel.anchorMin = new Vector2(0.5f, 0.5f);
+        panel.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.pivot = new Vector2(0.5f, 0.5f);
+        panel.sizeDelta = panelSize;
+        panel.anchoredPosition = Vector2.zero;
+
+        // Title
+        TextMeshProUGUI titleText = NewText(
+            "Title",
+            panel,
+            title.ToUpperInvariant(),
+            56,
+            new Color32(238, 232, 216, 255),
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+
+        RectTransform titleRt = titleText.rectTransform;
+
+        titleRt.anchorMin = new Vector2(0, 1);
+        titleRt.anchorMax = new Vector2(1, 1);
+        titleRt.offsetMin = new Vector2(padding, -112);
+        titleRt.offsetMax = new Vector2(-padding, -18);
+        titleText.characterSpacing = 5f;
+
+        TextMeshProUGUI subtitle = NewText(
+            "Subtitle",
+            panel,
+            "CORE DEFENSE NETWORK  //  DEPLOYMENT SELECTION",
+            18,
+            new Color32(68, 205, 184, 255),
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+        RectTransform subtitleRt = subtitle.rectTransform;
+        subtitleRt.anchorMin = new Vector2(0, 1);
+        subtitleRt.anchorMax = new Vector2(1, 1);
+        subtitleRt.offsetMin = new Vector2(padding, -158);
+        subtitleRt.offsetMax = new Vector2(-padding, -120);
+        subtitle.characterSpacing = 2f;
+
+        RectTransform headerRule = NewImage(
+            "HeaderAccent",
+            panel,
+            new Color32(238, 137, 67, 255)
+        ).rectTransform;
+        headerRule.anchorMin = new Vector2(0, 1);
+        headerRule.anchorMax = new Vector2(1, 1);
+        headerRule.offsetMin = new Vector2(padding, -184);
+        headerRule.offsetMax = new Vector2(-padding, -181);
+
+        // Back button
+        UIButton back = NewButton(
+            "BackButton",
+            panel,
+            "Back"
+        );
+
+        RectTransform backRt = (RectTransform)back.transform;
+
+        backRt.anchorMin = new Vector2(0, 1);
+        backRt.anchorMax = new Vector2(0, 1);
+        backRt.pivot = new Vector2(0, 1);
+        backRt.sizeDelta = new Vector2(200, 70);
+        backRt.anchoredPosition = new Vector2(30, -30);
+
+        back.onClick.AddListener(() =>
+        {
+            OnBackClicked?.Invoke();
+        });
+
+        // Stage grid
+        RectTransform gridRt = NewRect("StageGrid", panel);
+
+        gridRt.anchorMin = Vector2.zero;
+        gridRt.anchorMax = Vector2.one;
+        gridRt.offsetMin = new Vector2(padding, padding);
+        gridRt.offsetMax = new Vector2(-padding, -titleHeight);
+
+        int cols = Mathf.Max(1, columns);
+        int rows = Mathf.Max(
+            1,
+            Mathf.CeilToInt(stageCount / (float)cols)
+        );
+
+        float gridW = panelSize.x - padding * 2f;
+        float gridH = panelSize.y - titleHeight - padding;
+
+        float cellW = (gridW - spacing * (cols - 1)) / cols;
+        float cellH = (gridH - spacing * (rows - 1)) / rows;
+
+        float cell = Mathf.Min(cellW, cellH);
+
+        GridLayoutGroup grid = gridRt.gameObject.AddComponent<GridLayoutGroup>();
+
+        grid.cellSize = new Vector2(cell, cell);
+        grid.spacing = new Vector2(spacing, spacing);
+        grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+        grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+        grid.childAlignment = TextAnchor.MiddleCenter;
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = cols;
+
+        // Create stage buttons
+        stageButtons = new UIButton[stageCount];
+        stageLabels = new TextMeshProUGUI[stageCount];
+        stageAccents = new Image[stageCount];
+
+        for (int i = 0; i < stageCount; i++)
+        {
+            int stageNumber = i + 1;
+
+            UIButton btn = NewButton(
+                "Stage" + stageNumber,
+                gridRt,
+                "STAGE\n" + stageNumber.ToString("00")
+            );
+
+            stageAccents[i] = NewImage(
+                "StatusAccent",
+                btn.transform,
+                new Color32(238, 137, 67, 255)
+            );
+            RectTransform accentRt = stageAccents[i].rectTransform;
+            accentRt.anchorMin = new Vector2(0, 1);
+            accentRt.anchorMax = new Vector2(1, 1);
+            accentRt.pivot = new Vector2(0.5f, 1);
+            accentRt.sizeDelta = new Vector2(0, 6);
+            accentRt.anchoredPosition = Vector2.zero;
+            stageAccents[i].raycastTarget = false;
+
+            btn.onClick.AddListener(() =>
+            {
+                StageClicked(stageNumber);
+            });
+
+            stageButtons[i] = btn;
+
+            stageLabels[i] =
+                btn.GetComponentInChildren<TextMeshProUGUI>();
+        }
+    }
+
+    // =========================================================
+    // Stage selection
+    // =========================================================
+
+    private void StageClicked(int stageNumber)
+    {
+        OnStageSelected?.Invoke(stageNumber);
+
+        if (loadSceneOnClick)
+        {
+            string sceneName = string.Format(
+                sceneNameFormat,
+                stageNumber
+            );
+
+            SceneManager.LoadScene(sceneName);
+        }
+    }
+
+    // =========================================================
+    // UI helper methods
+    // =========================================================
+
+    private RectTransform NewRect(string name, Transform parent)
+    {
+        GameObject go = new GameObject(
+            name,
+            typeof(RectTransform)
+        );
+
+        go.transform.SetParent(parent, false);
+
+        return go.GetComponent<RectTransform>();
+    }
+
+    private Image NewImage(
+        string name,
+        Transform parent,
+        Color color
+    )
+    {
+        RectTransform rt = NewRect(name, parent);
+
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
+        img.color = color;
+
+        return img;
+    }
+
+    private TextMeshProUGUI NewText(
+        string name,
+        Transform parent,
+        string text,
+        float size,
+        Color color,
+        TextAlignmentOptions align,
+        FontStyles style = FontStyles.Normal
+    )
+    {
+        RectTransform rt = NewRect(name, parent);
+
+        TextMeshProUGUI t =
+            rt.gameObject.AddComponent<TextMeshProUGUI>();
+
+        t.text = text;
+        t.fontSize = size;
+        t.color = color;
+        t.alignment = align;
+        t.fontStyle = style;
+        t.raycastTarget = false;
+
+        return t;
+    }
+
+    private UIButton NewButton(
+        string name,
+        Transform parent,
+        string label
+    )
+    {
+        Image img = NewImage(
+            name,
+            parent,
+            Color.white
+        );
+
+        UIButton btn = img.gameObject.AddComponent<UIButton>();
+
+        btn.targetGraphic = img;
+
+        ColorBlock colors = btn.colors;
+
+        colors.normalColor = buttonColor;
+        colors.highlightedColor = buttonHover;
+        colors.pressedColor = buttonPressed;
+        colors.selectedColor = buttonHover;
+        colors.disabledColor = new Color32(37, 42, 44, 255);
+        colors.fadeDuration = 0.1f;
+
+        btn.colors = colors;
+
+        TextMeshProUGUI text = NewText(
+            "Label",
+            img.transform,
+            label,
+            40,
+            buttonText,
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+
+        RectTransform rt = text.rectTransform;
+
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(8, 8);
+        rt.offsetMax = new Vector2(-8, -8);
+
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 14;
+        text.fontSizeMax = 54;
+        text.overflowMode = TextOverflowModes.Ellipsis;
+        text.characterSpacing = 2f;
+
+        return btn;
+    }
+
+    private void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+    }
+}

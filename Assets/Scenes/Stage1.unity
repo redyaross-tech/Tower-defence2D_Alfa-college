@@ -281,6 +281,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &896348141
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 896348143}
+  - component: {fileID: 896348142}
+  m_Layer: 0
+  m_Name: WaveSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &896348142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 896348141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa050f1df71594d74b2931a9ef5ff811, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveSpawnerManager
+  enemyPref: {fileID: 8152447440593364538, guid: 83df7d77af4e9da4882482233a78d218, type: 3}
+  road: {fileID: 1214824181}
+  ui: {fileID: 1311997227}
+  amount: 5
+  additionalEnemiesPerWave: 1
+  delay: 1
+--- !u!4 &896348143
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 896348141}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1214824177
 GameObject:
   m_ObjectHideFlags: 0
@@ -290,7 +340,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1214824178}
-  - component: {fileID: 1214824180}
   - component: {fileID: 1214824179}
   - component: {fileID: 1214824181}
   m_Layer: 0
@@ -327,20 +376,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21fbd4a6e77901e41be6fb5c9616260b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WavesScript
---- !u!114 &1214824180
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1214824177}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 00daf67987d27124c9344fc12f4d0937, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyScript
-  enemyData: {fileID: 0}
-  FallbackSpeed: 3
 --- !u!114 &1214824181
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -364,14 +399,13 @@ MonoBehaviour:
   gridRows: 8
   reservedRight: 0.156
   reservedTop: 0.065
-  origin: {x: -33.78555, y: -19}
-  cellSize: 4.386924
+  origin: {x: -38.45467, y: -19}
+  cellSize: 4.44125
   sortingOrder: -10
   drawBackground: 1
   backgroundColor: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
-  coreSprite: {fileID: 0}
+  basePrefab: {fileID: 5973789667248120205, guid: f66adbf6393a14e77a214ce7a391c5c8, type: 3}
   coreScale: 1.2
-  coreReplacesLastTile: 1
   corners:
   - {x: 0, y: 3}
   - {x: 2, y: 3}
@@ -511,7 +545,6 @@ MonoBehaviour:
   - name: Tower 3
     cost: 150
   startGold: 100
-  maxHealth: 18
   totalWaves: 5
   topBarHeight: 70
   sidePanelWidth: 300
@@ -750,3 +783,4 @@ SceneRoots:
   - {fileID: 1391390902}
   - {fileID: 1214824178}
   - {fileID: 132444646}
+  - {fileID: 896348143}
