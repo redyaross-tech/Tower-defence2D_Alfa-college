@@ -1,20 +1,44 @@
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-[RequireComponent(typeof(Button))]
-public class Buttons : MonoBehaviour
+public class SceneSwitcher : MonoBehaviour
 {
-    public void MainMenu()
+    [SerializeField] private string mainMenuScene = "MainMenu";
+    [SerializeField] private string gameScene = "Stage1";
+
+    public void LoadMainMenu()
     {
-        SceneManager.LoadScene("MainMenu"); // or use the build index
+        LoadScene(mainMenuScene);
     }
-    public void PlayGame()
+
+    public void LoadGame()
     {
-        SceneManager.LoadScene("Level1"); // or use the build index
+        LoadScene(gameScene);
     }
-    public void Pauze()
+
+    public void LoadScene(string sceneName)
     {
-        SceneManager.LoadScene("PauzeMenu"); // or use the build index
+        if (string.IsNullOrWhiteSpace(sceneName))
+        {
+            Debug.LogError("SceneSwitcher: the scene name is empty.", this);
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError("SceneSwitcher: scene '" + sceneName + "' is not included in the build.", this);
+            return;
+        }
+
+        SceneManager.LoadScene(sceneName);
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 }
