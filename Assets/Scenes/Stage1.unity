@@ -312,6 +312,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawnerManager
   enemyPref: {fileID: 8152447440593364538, guid: 83df7d77af4e9da4882482233a78d218, type: 3}
   road: {fileID: 1214824181}
+  ui: {fileID: 1311997227}
   amount: 5
   delay: 1
 --- !u!4 &896348143

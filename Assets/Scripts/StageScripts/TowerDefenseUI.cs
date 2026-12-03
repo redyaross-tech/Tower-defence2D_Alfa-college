@@ -141,6 +141,12 @@ public class TowerDefenseUI : MonoBehaviour
             : "Start Next Wave";
     }
 
+    public void SetWavesComplete()
+    {
+        startWaveButton.interactable = false;
+        startWaveLabel.text = "All Waves Complete";
+    }
+
     public void TogglePause()
     {
         SetPaused(!isPaused);

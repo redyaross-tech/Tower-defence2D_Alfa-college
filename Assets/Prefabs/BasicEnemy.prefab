@@ -190,7 +190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyScript
   enemyData: {fileID: 11400000, guid: d7ce86fce6e7248ba9c14284e31012d6, type: 2}
-  FallbackSpeed: 3
+  FallbackSpeed: 2
 --- !u!50 &5233729784165253027
 Rigidbody2D:
   serializedVersion: 5
