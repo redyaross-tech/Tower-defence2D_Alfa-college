@@ -1,9 +1,8 @@
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-[RequireComponent(typeof(Button))]
-public class Button : MonoBehaviour
+[RequireComponent(typeof(UnityEngine.UI.Button))]
+public class MenuButtons : MonoBehaviour
 {
     public void MainMenu()
     {
