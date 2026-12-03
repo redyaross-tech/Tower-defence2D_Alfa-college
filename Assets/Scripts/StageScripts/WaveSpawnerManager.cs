@@ -13,7 +13,8 @@ public class WaveSpawnerManager : MonoBehaviour
     [SerializeField] private TowerDefenseUI ui;
 
     [Header("Settings")]
-    [SerializeField] private int amount;
+    [SerializeField] private int amount = 5;
+    [SerializeField] private int additionalEnemiesPerWave = 1;
     [SerializeField] private float delay;
 
     private readonly List<GameObject> spawnedEnemies = new();
@@ -67,7 +68,9 @@ public class WaveSpawnerManager : MonoBehaviour
 
         yield return new WaitUntil(() => road.IsBuilt);
 
-        for (int i = 0; i < amount; i++)
+        int enemiesThisWave = amount + (currentWave - 1) * additionalEnemiesPerWave;
+
+        for (int i = 0; i < enemiesThisWave; i++)
         {
             Vector3[] waypoints = road.GetCornerWorldPositions();
 

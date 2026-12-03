@@ -81,6 +81,16 @@ public class TowerBuilder : MonoBehaviour
         ui.OnTowerSelected += SelectTower;
     }
 
+    void OnEnable()
+    {
+        EnemyScript.EnemyKilled += AddGold;
+    }
+
+    void OnDisable()
+    {
+        EnemyScript.EnemyKilled -= AddGold;
+    }
+
     void OnDestroy()
     {
         if (ui != null) ui.OnTowerSelected -= SelectTower;
