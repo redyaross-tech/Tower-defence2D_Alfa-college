@@ -3,7 +3,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Button))]
-public class SceneSwitcher : MonoBehaviour
+public class Buttons : MonoBehaviour
 {
     public void MainMenu()
     {

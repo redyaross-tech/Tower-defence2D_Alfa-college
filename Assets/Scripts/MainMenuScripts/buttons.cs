@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(UnityEngine.UI.Button))]
-public class MenuButtons : MonoBehaviour
+public class Button : MonoBehaviour
 {
     public void MainMenu()
     {
