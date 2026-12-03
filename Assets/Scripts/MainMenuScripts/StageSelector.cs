@@ -33,18 +33,18 @@ public class StageSelectUI : MonoBehaviour
     public string sceneNameFormat = "Stage{0}";
 
     [Header("Layout")]
-    public Vector2 panelSize = new Vector2(1300, 760);
-    public float titleHeight = 130f;
-    public float padding = 40f;
-    public float spacing = 20f;
+    public Vector2 panelSize = new Vector2(1380, 780);
+    public float titleHeight = 200f;
+    public float padding = 54f;
+    public float spacing = 24f;
 
     [Header("Colors")]
-    public Color backgroundColor = new Color32(20, 20, 32, 255);
-    public Color panelColor = new Color32(30, 30, 46, 255);
-    public Color buttonColor = new Color32(245, 245, 245, 255);
-    public Color buttonHover = new Color32(220, 232, 255, 255);
-    public Color buttonPressed = new Color32(180, 195, 230, 255);
-    public Color buttonText = new Color32(30, 30, 46, 255);
+    public Color backgroundColor = new Color32(8, 13, 18, 255);
+    public Color panelColor = new Color32(20, 29, 37, 255);
+    public Color buttonColor = new Color32(37, 49, 56, 255);
+    public Color buttonHover = new Color32(238, 137, 67, 255);
+    public Color buttonPressed = new Color32(190, 83, 43, 255);
+    public Color buttonText = new Color32(238, 232, 216, 255);
 
     /// <summary>
     /// Called with the selected stage number (1-based).
@@ -58,6 +58,7 @@ public class StageSelectUI : MonoBehaviour
 
     private UIButton[] stageButtons;
     private TextMeshProUGUI[] stageLabels;
+    private Image[] stageAccents;
     private bool built;
 
     private void Awake()
@@ -97,6 +98,9 @@ public class StageSelectUI : MonoBehaviour
 
             stageButtons[i].interactable = unlocked;
             stageLabels[i].alpha = unlocked ? 1f : 0.4f;
+            stageAccents[i].color = unlocked
+                ? new Color32(238, 137, 67, 255)
+                : new Color32(80, 91, 94, 255);
         }
     }
 
@@ -148,9 +152,9 @@ public class StageSelectUI : MonoBehaviour
         TextMeshProUGUI titleText = NewText(
             "Title",
             panel,
-            title,
-            72,
-            Color.white,
+            title.ToUpperInvariant(),
+            56,
+            new Color32(238, 232, 216, 255),
             TextAlignmentOptions.Center,
             FontStyles.Bold
         );
@@ -159,8 +163,35 @@ public class StageSelectUI : MonoBehaviour
 
         titleRt.anchorMin = new Vector2(0, 1);
         titleRt.anchorMax = new Vector2(1, 1);
-        titleRt.offsetMin = new Vector2(0, -titleHeight);
-        titleRt.offsetMax = Vector2.zero;
+        titleRt.offsetMin = new Vector2(padding, -112);
+        titleRt.offsetMax = new Vector2(-padding, -18);
+        titleText.characterSpacing = 5f;
+
+        TextMeshProUGUI subtitle = NewText(
+            "Subtitle",
+            panel,
+            "CORE DEFENSE NETWORK  //  DEPLOYMENT SELECTION",
+            18,
+            new Color32(68, 205, 184, 255),
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+        RectTransform subtitleRt = subtitle.rectTransform;
+        subtitleRt.anchorMin = new Vector2(0, 1);
+        subtitleRt.anchorMax = new Vector2(1, 1);
+        subtitleRt.offsetMin = new Vector2(padding, -158);
+        subtitleRt.offsetMax = new Vector2(-padding, -120);
+        subtitle.characterSpacing = 2f;
+
+        RectTransform headerRule = NewImage(
+            "HeaderAccent",
+            panel,
+            new Color32(238, 137, 67, 255)
+        ).rectTransform;
+        headerRule.anchorMin = new Vector2(0, 1);
+        headerRule.anchorMax = new Vector2(1, 1);
+        headerRule.offsetMin = new Vector2(padding, -184);
+        headerRule.offsetMax = new Vector2(-padding, -181);
 
         // Back button
         UIButton back = NewButton(
@@ -217,6 +248,7 @@ public class StageSelectUI : MonoBehaviour
         // Create stage buttons
         stageButtons = new UIButton[stageCount];
         stageLabels = new TextMeshProUGUI[stageCount];
+        stageAccents = new Image[stageCount];
 
         for (int i = 0; i < stageCount; i++)
         {
@@ -225,8 +257,21 @@ public class StageSelectUI : MonoBehaviour
             UIButton btn = NewButton(
                 "Stage" + stageNumber,
                 gridRt,
-                "Stage " + stageNumber
+                "STAGE\n" + stageNumber.ToString("00")
             );
+
+            stageAccents[i] = NewImage(
+                "StatusAccent",
+                btn.transform,
+                new Color32(238, 137, 67, 255)
+            );
+            RectTransform accentRt = stageAccents[i].rectTransform;
+            accentRt.anchorMin = new Vector2(0, 1);
+            accentRt.anchorMax = new Vector2(1, 1);
+            accentRt.pivot = new Vector2(0.5f, 1);
+            accentRt.sizeDelta = new Vector2(0, 6);
+            accentRt.anchoredPosition = Vector2.zero;
+            stageAccents[i].raycastTarget = false;
 
             btn.onClick.AddListener(() =>
             {
@@ -284,6 +329,7 @@ public class StageSelectUI : MonoBehaviour
         RectTransform rt = NewRect(name, parent);
 
         Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");
         img.color = color;
 
         return img;
@@ -336,7 +382,7 @@ public class StageSelectUI : MonoBehaviour
         colors.highlightedColor = buttonHover;
         colors.pressedColor = buttonPressed;
         colors.selectedColor = buttonHover;
-        colors.disabledColor = new Color(0.45f, 0.45f, 0.5f, 1f);
+        colors.disabledColor = new Color32(37, 42, 44, 255);
         colors.fadeDuration = 0.1f;
 
         btn.colors = colors;
@@ -360,8 +406,9 @@ public class StageSelectUI : MonoBehaviour
 
         text.enableAutoSizing = true;
         text.fontSizeMin = 14;
-        text.fontSizeMax = 48;
+        text.fontSizeMax = 54;
         text.overflowMode = TextOverflowModes.Ellipsis;
+        text.characterSpacing = 2f;
 
         return btn;
     }

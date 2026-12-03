@@ -20,6 +20,10 @@ public class Tower : MonoBehaviour
     private Transform baseVisual;
     private float cooldown;
 
+    public float Range => rangeCollider.radius *
+                          Mathf.Max(Mathf.Abs(rangeCollider.transform.lossyScale.x),
+                                    Mathf.Abs(rangeCollider.transform.lossyScale.y));
+
     void OnValidate()
     {
         if (rangeCollider != null)

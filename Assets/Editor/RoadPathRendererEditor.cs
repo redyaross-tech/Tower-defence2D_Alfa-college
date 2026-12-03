@@ -327,7 +327,7 @@ public class RoadPathRendererEditor : Editor
         var copy = Instantiate(source);   // same type (LevelData), same values
         copy.pathCells = new List<Vector2Int>(source.pathCells);
 
-        CreateAndAttach(road, copy, NextLevelPath(source));
+        CreateAndAttach(road, copy, NextLevelPath());
     }
 
     // Creates an empty Level with the same grid and start settings, attaches it and turns painting on
@@ -338,7 +338,7 @@ public class RoadPathRendererEditor : Editor
         var level = Instantiate(source);
         level.pathCells = new List<Vector2Int>();
 
-        CreateAndAttach(road, level, NextLevelPath(source));
+        CreateAndAttach(road, level, NextLevelPath());
         paintMode = true;
         SceneView.RepaintAll();
     }
@@ -373,7 +373,7 @@ public class RoadPathRendererEditor : Editor
     }
 
     // First "StageN" name not used by any LevelData in the project, inside the Levels folder
-    static string NextLevelPath(LevelData nextTo)
+    static string NextLevelPath()
     {
         EnsureLevelsFolder();
 
@@ -390,9 +390,7 @@ public class RoadPathRendererEditor : Editor
     void CreateLevel(RoadPathRenderer road, bool fromFallbackPath)
     {
         EnsureLevelsFolder();
-        string path = EditorUtility.SaveFilePanelInProject(
-            "Create Level", "Stage1", "asset", "Where should the level be saved?", LevelsFolder);
-        if (string.IsNullOrEmpty(path)) return;
+        string path = NextLevelPath();
 
         var level = CreateInstance<LevelData>();
         level.gridColumns = road.gridColumns;

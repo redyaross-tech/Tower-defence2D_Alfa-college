@@ -52,6 +52,9 @@ public class TowerBuilder : MonoBehaviour
     Transform towersRoot;
     GameObject ghost;
     SpriteRenderer ghostRenderer;
+    GameObject rangePreview;
+    LineRenderer rangeRenderer;
+    Material rangePreviewMaterial;
     int selected = -1;
 
     // =====================================================================
@@ -168,7 +171,7 @@ public class TowerBuilder : MonoBehaviour
 
         if (ui.IsPaused)
         {
-            if (ghost != null) ghost.SetActive(false);
+            SetPreviewActive(false);
             return;
         }
 
@@ -184,7 +187,7 @@ public class TowerBuilder : MonoBehaviour
         bool inPlay = IsOverPlayArea(screen) && IsInsideGrid(cell);
         if (!inPlay)
         {
-            if (ghost != null) ghost.SetActive(false);
+            SetPreviewActive(false);
             return;
         }
 
@@ -196,6 +199,14 @@ public class TowerBuilder : MonoBehaviour
             ghost.SetActive(true);
             ghost.transform.position = road.CellToWorld(cell);
             ghostRenderer.color = (free && affordable) ? canBuildColor : cannotBuildColor;
+        }
+        if (rangePreview != null)
+        {
+            rangePreview.SetActive(true);
+            rangePreview.transform.position = road.CellToWorld(cell);
+            Color color = (free && affordable) ? canBuildColor : cannotBuildColor;
+            rangeRenderer.startColor = color;
+            rangeRenderer.endColor = color;
         }
 
         if (mouse.leftButton.wasPressedThisFrame && free && affordable)
@@ -271,28 +282,88 @@ public class TowerBuilder : MonoBehaviour
 
         FitToCell(ghost);
         ghost.SetActive(false);
+
+        Tower tower = towerPrefabs[selected].GetComponentInChildren<Tower>();
+        if (tower == null)
+        {
+            Debug.LogWarning("TowerBuilder: tower " + (selected + 1) +
+                             " has no Tower component, so its range cannot be previewed.");
+            return;
+        }
+
+        float placedRange = tower.Range * GetFitScale(towerPrefabs[selected]);
+        CreateRangePreview(placedRange, ghostRenderer.sortingLayerID);
+    }
+
+    void CreateRangePreview(float radius, int sortingLayerId)
+    {
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null)
+        {
+            Debug.LogError("TowerBuilder: could not find the Sprites/Default shader for the range preview.");
+            return;
+        }
+
+        rangePreview = new GameObject("TowerRangePreview");
+        rangeRenderer = rangePreview.AddComponent<LineRenderer>();
+        rangePreviewMaterial = new Material(shader);
+        rangeRenderer.sharedMaterial = rangePreviewMaterial;
+        rangeRenderer.useWorldSpace = false;
+        rangeRenderer.loop = true;
+        rangeRenderer.positionCount = 64;
+        rangeRenderer.startWidth = 0.035f;
+        rangeRenderer.endWidth = 0.035f;
+        rangeRenderer.sortingLayerID = sortingLayerId;
+        rangeRenderer.sortingOrder = towerSortingOrder + 19;
+
+        for (int i = 0; i < rangeRenderer.positionCount; i++)
+        {
+            float angle = i * Mathf.PI * 2f / rangeRenderer.positionCount;
+            rangeRenderer.SetPosition(i, new Vector3(
+                Mathf.Cos(angle) * radius,
+                Mathf.Sin(angle) * radius,
+                0f));
+        }
+
+        rangePreview.SetActive(false);
+    }
+
+    void SetPreviewActive(bool active)
+    {
+        if (ghost != null) ghost.SetActive(active);
+        if (rangePreview != null) rangePreview.SetActive(active);
     }
 
     void DestroyGhost()
     {
         if (ghost != null) Destroy(ghost);
+        if (rangePreview != null) Destroy(rangePreview);
+        if (rangePreviewMaterial != null) Destroy(rangePreviewMaterial);
         ghost = null;
         ghostRenderer = null;
+        rangePreview = null;
+        rangeRenderer = null;
+        rangePreviewMaterial = null;
     }
 
-    // Scales an object so its sprites fill 'fillOfCell' of one cell
-    void FitToCell(GameObject go)
+    float GetFitScale(GameObject go)
     {
         var renderers = go.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return;
+        if (renderers.Length == 0) return 1f;
 
         Bounds b = renderers[0].bounds;
         for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
 
         float size = Mathf.Max(b.size.x, b.size.y);
-        if (size < 0.0001f) return;
+        if (size < 0.0001f) return 1f;
 
-        go.transform.localScale *= road.cellSize * fillOfCell / size;
+        return road.cellSize * fillOfCell / size;
+    }
+
+    // Scales an object so its sprites fill 'fillOfCell' of one cell
+    void FitToCell(GameObject go)
+    {
+        go.transform.localScale *= GetFitScale(go);
     }
 
     void RaiseSorting(GameObject go)
