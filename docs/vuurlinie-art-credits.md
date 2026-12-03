@@ -6,6 +6,7 @@
 | `Art/Towers/`, `Art/Enemies/` en `Art/Core/` | Oorspronkelijke geometrie en kleuren uit het Kor Hattı-project, geëxporteerd als transparante Unity-sprites. Loopframes en gescheiden torendelen zijn voor Vuurlinie uitgewerkt. |
 | `Art/Enemies/Crawler/CrawlerWalk*.png` | Het pantser en de poot zijn voor Vuurlinie gemaakt met OpenAI ImageGen. De onderdelen zijn samengevoegd tot acht loopframes. |
 | `Art/VFX/` en `Art/UI/` | Nieuwe projectassets in de stijl van Kor Hattı en de [Vuurlinie-mock-up](https://www.figma.com/design/CN0Nx7DsNXMazjmTRnmCGu). |
+| `Art/VFX/Puls/TurretBullet.png` | Nieuw energieschot, getekend voor Vuurlinie op basis van het oorspronkelijke Puls-effect. |
 | `Audio/SFX/` en `Audio/Music/` | Voor Vuurlinie gesynthetiseerde geluiden en originele muziekloop. Er zijn geen gedownloade geluiden, muziekfragmenten of samples verwerkt. |
 
 De bestanden in dit pakket zijn afkomstig uit het eigen projectmateriaal en de daarop gebaseerde Unity-uitwerking. De assetpreview gebruikt Barlow Condensed onder de [SIL Open Font License](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). Het fontbestand wordt niet meegeleverd met het Unity-pakket.

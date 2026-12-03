@@ -21,9 +21,17 @@ public class Projectile : MonoBehaviour
             return;
         }
 
-        transform.position = Vector3.MoveTowards(transform.position, target.transform.position, speed * Time.deltaTime);
+        Vector3 targetPosition = target.transform.position;
+        Vector2 direction = targetPosition - transform.position;
+        if (direction.sqrMagnitude > 0f)
+        {
+            float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        }
 
-        if (Vector3.Distance(transform.position, target.transform.position) < 0.1f)
+        transform.position = Vector3.MoveTowards(transform.position, targetPosition, speed * Time.deltaTime);
+
+        if (Vector3.Distance(transform.position, targetPosition) < 0.1f)
         {
             HitTarget();
         }
