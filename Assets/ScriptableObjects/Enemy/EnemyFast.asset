@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SOEnemyData
   basicPref: {fileID: 8152447440593364538, guid: 3cde50304c655e5429f8c3803f7bb1f3, type: 3}
   Name: BasicEnemy
-  MaxHealth: 5
+  MaxHealth: 4
   Speed: 20
-  Damage: 3
+  Damage: 1

@@ -18,11 +18,11 @@ using UIButton = UnityEngine.UI.Button;
 public class StageSelectUI : MonoBehaviour
 {
     [Header("Stages")]
-    public int stageCount = 10;
+    public int stageCount = 6;
     public int columns = 5;
 
     [Tooltip("Stages above this number are locked.")]
-    public int highestUnlockedStage = 10;
+    private int highestUnlockedStage = 1;
 
     public string title = "Select a Stage";
 
@@ -75,7 +75,7 @@ public class StageSelectUI : MonoBehaviour
 
         ConfigureCanvas();
         BuildUI();
-        SetHighestUnlocked(highestUnlockedStage);
+        SetHighestUnlocked(StageProgression.HighestUnlockedStage);
     }
 
     // =========================================================
@@ -90,11 +90,11 @@ public class StageSelectUI : MonoBehaviour
             return;
         }
 
-        highestUnlockedStage = stage;
+        highestUnlockedStage = Mathf.Clamp(stage, 1, stageCount);
 
         for (int i = 0; i < stageButtons.Length; i++)
         {
-            bool unlocked = (i + 1) <= stage;
+            bool unlocked = (i + 1) <= highestUnlockedStage;
 
             stageButtons[i].interactable = unlocked;
             stageLabels[i].alpha = unlocked ? 1f : 0.4f;
@@ -291,6 +291,9 @@ public class StageSelectUI : MonoBehaviour
 
     private void StageClicked(int stageNumber)
     {
+        if (stageNumber < 1 || stageNumber > highestUnlockedStage)
+            return;
+
         OnStageSelected?.Invoke(stageNumber);
 
         if (loadSceneOnClick)
@@ -419,5 +422,33 @@ public class StageSelectUI : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
+    }
+}
+
+public static class StageProgression
+{
+    private const string HighestUnlockedStageKey = "HighestUnlockedStage";
+
+    public static int HighestUnlockedStage =>
+        Mathf.Max(1, PlayerPrefs.GetInt(HighestUnlockedStageKey, 1));
+
+    public static void RecordCompletion(string sceneName)
+    {
+        const string stagePrefix = "Stage";
+        if (!sceneName.StartsWith(stagePrefix, StringComparison.Ordinal) ||
+            !int.TryParse(sceneName.Substring(stagePrefix.Length), out int completedStage) ||
+            completedStage < 1)
+        {
+            Debug.LogWarning("StageProgression: cannot determine the completed stage from scene '" + sceneName + "'.");
+            return;
+        }
+
+        int nextStage = completedStage + 1;
+        if (!Application.CanStreamedLevelBeLoaded("Stage" + nextStage) ||
+            nextStage <= HighestUnlockedStage)
+            return;
+
+        PlayerPrefs.SetInt(HighestUnlockedStageKey, nextStage);
+        PlayerPrefs.Save();
     }
 }

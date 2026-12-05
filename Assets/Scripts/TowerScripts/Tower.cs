@@ -109,7 +109,13 @@ public class Tower : MonoBehaviour
     {
         Vector3 spawnPosition = GetMuzzlePosition();
         GameObject projectile = Instantiate(projectilePrefab, spawnPosition, Quaternion.identity);
-        projectile.GetComponent<Projectile>().SetTarget(target, towerData.Damage);
+        float maxProjectileRange = Range + Vector3.Distance(transform.position, spawnPosition);
+        projectile.GetComponent<Projectile>().SetTarget(
+            target,
+            towerData.Damage,
+            towerData.ProjectileSpeed,
+            transform.position,
+            maxProjectileRange);
     }
 
     Vector3 GetMuzzlePosition()

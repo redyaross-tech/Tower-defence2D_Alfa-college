@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyBoss
   m_EditorClassIdentifier: Assembly-CSharp::SOEnemyData
   basicPref: {fileID: 8152447440593364538, guid: 9cbf4a76209666746a7c11cda6fada49, type: 3}
-  Name: BasicEnemy
-  MaxHealth: 100
-  Speed: 4
+  Name: Boss
+  MaxHealth: 150
+  Speed: 7
   Damage: 50

@@ -10,6 +10,5 @@ public class SOTowerScript : ScriptableObject
     public float Range;
     public int Damage;
     public float FireRate;
-
-
+    public float ProjectileSpeed = 15f;
 }

@@ -72,13 +72,20 @@ public class TowerBuilder : MonoBehaviour
             return;
         }
 
+        if (road.level == null)
+        {
+            Debug.LogError("TowerBuilder: assign a LevelData asset to the road so starting gold can be loaded.");
+            enabled = false;
+            return;
+        }
+
         if (towerPrefabs.Length != ui.towers.Length)
             Debug.LogWarning("TowerBuilder: " + towerPrefabs.Length + " tower prefabs but " + ui.towers.Length +
                              " tower buttons. Keep both lists in the same order and length.");
 
         towersRoot = new GameObject("Towers").transform;
 
-        Gold = ui.startGold;
+        Gold = road.level.startGold;
         ui.SetGold(Gold);
 
         ui.OnTowerSelected += SelectTower;

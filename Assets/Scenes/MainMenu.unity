@@ -2406,9 +2406,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34c1447809ff83249b00bef3d211a1aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageSelectUI
-  stageCount: 10
+  stageCount: 6
   columns: 5
-  highestUnlockedStage: 10
   title: Select Deployment Zone
   loadSceneOnClick: 0
   sceneNameFormat: Stage{0}

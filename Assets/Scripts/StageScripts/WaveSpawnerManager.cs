@@ -7,8 +7,12 @@ using UnityEditor;
 
 public class WaveSpawnerManager : MonoBehaviour
 {
+    private const int FirstStageWaveCap = 5;
+
     [Header("References")]
     [SerializeField] private GameObject enemyPref;
+    [Tooltip("Enemy prefab pool in order: basic, fast, tank, boss.")]
+    [SerializeField] private List<GameObject> enemyPrefabs = new();
     [SerializeField] private RoadPathRenderer road;
     [SerializeField] private TowerDefenseUI ui;
 
@@ -19,6 +23,7 @@ public class WaveSpawnerManager : MonoBehaviour
 
     private readonly List<GameObject> spawnedEnemies = new();
     private int currentWave;
+    private int totalWaves = FirstStageWaveCap;
     private bool isSpawning;
 
     void OnEnable()
@@ -39,39 +44,45 @@ public class WaveSpawnerManager : MonoBehaviour
 
     void Start()
     {
+        if (road != null && road.level != null)
+            totalWaves = Mathf.Max(1, road.level.totalWaves);
+
         if (ui != null)
         {
-            ui.SetWave(0, ui.totalWaves);
+            ui.SetWave(0, totalWaves);
             ui.SetWaveRunning(false);
         }
     }
 
     public void StartNextWave()
     {
-        if (isSpawning || ui == null || currentWave >= ui.totalWaves) return;
+        if (isSpawning || ui == null || ui.IsGameOver || currentWave >= totalWaves) return;
 
         currentWave++;
         isSpawning = true;
-        ui.SetWave(currentWave, ui.totalWaves);
+        ui.SetWave(currentWave, totalWaves);
         ui.SetWaveRunning(true);
         StartCoroutine(SpawnWave());
     }
 
     IEnumerator SpawnWave()
     {
-        if (enemyPref == null || road == null || !enemyPref.TryGetComponent(out EnemyScript _))
+        if (!HasValidEnemyPrefab() || road == null)
         {
-            Debug.LogError("WaveSpawnerManager: assign a road and an enemy prefab with an EnemyScript.");
+            Debug.LogError("WaveSpawnerManager: assign a road and enemy prefabs with an EnemyScript.");
             FinishWave();
             yield break;
         }
 
         yield return new WaitUntil(() => road.IsBuilt);
 
-        int enemiesThisWave = amount + (currentWave - 1) * additionalEnemiesPerWave;
+        int enemiesThisWave = GetEnemiesThisWave();
 
         for (int i = 0; i < enemiesThisWave; i++)
         {
+            if (ui.IsGameOver)
+                yield break;
+
             Vector3[] waypoints = road.GetCornerWorldPositions();
 
             if (waypoints.Length < 2)
@@ -81,20 +92,27 @@ public class WaveSpawnerManager : MonoBehaviour
                 yield break;
             }
 
-            GameObject enemy = Instantiate(enemyPref, waypoints[0], Quaternion.identity);
+            GameObject enemyPrefab = GetEnemyPrefabForSpawn(i);
+            GameObject enemy = Instantiate(enemyPrefab, waypoints[0], Quaternion.identity);
 
             enemy.GetComponent<NextPointData>().NextPointID = 1;
-            enemy.GetComponent<EnemyScript>().SetPath(waypoints);
+            EnemyScript enemyScript = enemy.GetComponent<EnemyScript>();
+            enemyScript.SetPath(waypoints);
+            if (enemyPrefab == GetUsablePrefab(3))
+                ui.ShowBossHealth(enemyScript);
             spawnedEnemies.Add(enemy);
 
             yield return new WaitForSeconds(delay);
         }
 
-        while (spawnedEnemies.Exists(enemy => enemy != null))
+        while (!ui.IsGameOver && spawnedEnemies.Exists(enemy => enemy != null))
         {
             spawnedEnemies.RemoveAll(enemy => enemy == null);
             yield return null;
         }
+
+        if (ui.IsGameOver)
+            yield break;
 
         spawnedEnemies.Clear();
         FinishWave();
@@ -106,7 +124,7 @@ public class WaveSpawnerManager : MonoBehaviour
 
         if (ui != null)
         {
-            if (currentWave >= ui.totalWaves)
+            if (currentWave >= totalWaves)
             {
                 ui.SetWavesComplete();
             }
@@ -115,5 +133,72 @@ public class WaveSpawnerManager : MonoBehaviour
                 ui.SetWaveRunning(false);
             }
         }
+    }
+
+    private bool HasValidEnemyPrefab()
+    {
+        if (enemyPrefabs != null)
+        {
+            foreach (GameObject prefab in enemyPrefabs)
+            {
+                if (prefab != null && prefab.TryGetComponent(out EnemyScript _))
+                    return true;
+            }
+        }
+
+        return enemyPref != null && enemyPref.TryGetComponent(out EnemyScript _);
+    }
+
+    private GameObject GetEnemyPrefabForSpawn(int spawnIndex)
+    {
+        GameObject basic = GetUsablePrefab(0);
+        if (basic == null)
+            basic = enemyPref;
+
+        if (enemyPrefabs == null)
+            return basic;
+
+        GameObject fast = GetUsablePrefab(1);
+        GameObject tank = GetUsablePrefab(2);
+        GameObject boss = GetUsablePrefab(3);
+
+        if (boss != null && currentWave == totalWaves && spawnIndex == enemiesThisWaveSpawnIndex())
+            return boss;
+
+        if (tank != null && currentWave >= 3)
+        {
+            int tankInterval = currentWave >= 4 ? 4 : 6;
+            if (spawnIndex > 0 && (spawnIndex + 1) % tankInterval == 0)
+                return tank;
+        }
+
+        if (fast != null && currentWave >= 2)
+        {
+            int fastInterval = currentWave >= 4 ? 3 : 4;
+            if ((spawnIndex + 1) % fastInterval == 0)
+                return fast;
+        }
+
+        return basic;
+    }
+
+    private GameObject GetUsablePrefab(int index)
+    {
+        if (enemyPrefabs == null || index < 0 || index >= enemyPrefabs.Count)
+            return null;
+
+        GameObject prefab = enemyPrefabs[index];
+        return prefab != null && prefab.TryGetComponent(out EnemyScript _) ? prefab : null;
+    }
+
+    private int enemiesThisWaveSpawnIndex()
+    {
+        return Mathf.Max(0, GetEnemiesThisWave() - 1);
+    }
+
+    private int GetEnemiesThisWave()
+    {
+        int stageIncrease = Mathf.Max(0, totalWaves - FirstStageWaveCap);
+        return amount + stageIncrease + (currentWave - 1) * additionalEnemiesPerWave;
     }
 }

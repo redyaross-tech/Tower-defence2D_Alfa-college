@@ -3,6 +3,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 using UIButton = UnityEngine.UI.Button;
 
 [RequireComponent(typeof(Canvas))]
@@ -26,9 +27,7 @@ public class TowerDefenseUI : MonoBehaviour
     };
 
     [Header("Start values")]
-    public int startGold = 100;
     // public int maxHealth = 10;
-    public int totalWaves = 5;
 
     [Header("Sizes")]
     public float topBarHeight = 70f;
@@ -68,9 +67,17 @@ public class TowerDefenseUI : MonoBehaviour
     UIButton pauseButton;
     TextMeshProUGUI pauseLabel;
     GameObject pausedOverlay;
+    GameObject gameOverOverlay;
+    TextMeshProUGUI gameOverLabel;
+    GameObject bossHealthPanel;
+    RectTransform bossHealthFill;
+    TextMeshProUGUI bossHealthLabel;
+    EnemyScript currentBoss;
     bool isPaused;
+    bool gameEnded;
 
     public bool IsPaused => isPaused;
+    public bool IsGameOver => gameEnded;
 
     void Awake()
     {
@@ -79,9 +86,20 @@ public class TowerDefenseUI : MonoBehaviour
 
         SetHealth(0, 0); // filled in when the spawned Base starts
         SetScore(0);
-        SetGold(startGold);
-        SetWave(1, totalWaves);
+        SetGold(0);
         SetWaveRunning(false);
+    }
+
+    void Update()
+    {
+        if (currentBoss == null)
+        {
+            if (bossHealthPanel.activeSelf)
+                bossHealthPanel.SetActive(false);
+            return;
+        }
+
+        UpdateBossHealthBar();
     }
 
     void OnEnable()
@@ -109,6 +127,9 @@ public class TowerDefenseUI : MonoBehaviour
 
         healthFill.anchorMax = new Vector2(ratio, 1f);
         healthText.text = current + " / " + max;
+
+        if (max > 0 && current <= 0)
+            SetGameOver(false);
     }
 
     public void SetScore(int score)
@@ -145,6 +166,65 @@ public class TowerDefenseUI : MonoBehaviour
     {
         startWaveButton.interactable = false;
         startWaveLabel.text = "All Waves Complete";
+        SetGameOver(true);
+    }
+
+    public void SetGameOver(bool won)
+    {
+        if (gameEnded) return;
+
+        gameEnded = true;
+        if (won)
+            StageProgression.RecordCompletion(SceneManager.GetActiveScene().name);
+
+        isPaused = true;
+        Time.timeScale = 0f;
+        bossHealthPanel.SetActive(false);
+
+        pausedOverlay.SetActive(false);
+        pauseButton.interactable = false;
+        startWaveButton.interactable = false;
+        foreach (UIButton towerButton in towerButtons)
+            towerButton.interactable = false;
+
+        OnPauseChanged?.Invoke(true);
+        gameOverLabel.text = won ? "VICTORY!" : "DEFEAT";
+        gameOverOverlay.SetActive(true);
+    }
+
+    public void ShowBossHealth(EnemyScript boss)
+    {
+        if (boss == null) return;
+
+        currentBoss = boss;
+        bossHealthPanel.SetActive(true);
+        UpdateBossHealthBar();
+    }
+
+    void RestartLevel()
+    {
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError("TowerDefenseUI: the current scene '" + sceneName + "' is not included in the build.");
+            return;
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
+    }
+
+    void ReturnToMainMenu()
+    {
+        const string sceneName = "MainMenu";
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError("TowerDefenseUI: the MainMenu scene is not included in the build.");
+            return;
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
     }
 
     public void TogglePause()
@@ -154,6 +234,8 @@ public class TowerDefenseUI : MonoBehaviour
 
     public void SetPaused(bool paused)
     {
+        if (gameEnded && !paused) return;
+
         isPaused = paused;
         Time.timeScale = paused ? 0f : 1f;
 
@@ -190,6 +272,60 @@ public class TowerDefenseUI : MonoBehaviour
         BuildTopBar();
         BuildSidePanel();
         BuildPauseOverlay();
+        BuildBossHealthBar();
+        BuildGameOverOverlay();
+    }
+
+    void BuildBossHealthBar()
+    {
+        var panel = NewImage("BossHealthBar", transform, new Color(0.08f, 0.08f, 0.12f, 0.95f));
+        panel.raycastTarget = false;
+        var panelRect = panel.rectTransform;
+        panelRect.anchorMin = new Vector2(0.5f, 1f);
+        panelRect.anchorMax = new Vector2(0.5f, 1f);
+        panelRect.pivot = new Vector2(0.5f, 1f);
+        panelRect.anchoredPosition = new Vector2(0f, -topBarHeight - 12f);
+        panelRect.sizeDelta = new Vector2(600f, 42f);
+
+        var fill = NewImage("Fill", panel.transform, healthColor);
+        fill.raycastTarget = false;
+        bossHealthFill = fill.rectTransform;
+        bossHealthFill.anchorMin = Vector2.zero;
+        bossHealthFill.anchorMax = Vector2.one;
+        bossHealthFill.offsetMin = new Vector2(3f, 3f);
+        bossHealthFill.offsetMax = new Vector2(-3f, -3f);
+
+        bossHealthLabel = NewText(
+            "BossHealthText",
+            panel.transform,
+            "BOSS",
+            22,
+            Color.white,
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+        Stretch(bossHealthLabel.rectTransform);
+
+        bossHealthPanel = panel.gameObject;
+        bossHealthPanel.SetActive(false);
+    }
+
+    void UpdateBossHealthBar()
+    {
+        float maxHealth = currentBoss.enemyData != null
+            ? currentBoss.enemyData.MaxHealth
+            : 0f;
+        float currentHealth = currentBoss.CurrentHealth;
+        float ratio = maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
+        string bossName = currentBoss.enemyData != null &&
+                          !string.IsNullOrWhiteSpace(currentBoss.enemyData.Name)
+            ? currentBoss.enemyData.Name.ToUpperInvariant()
+            : "BOSS";
+
+        bossHealthFill.anchorMax = new Vector2(ratio, 1f);
+        bossHealthLabel.text = bossName + "  |  " +
+                               Mathf.CeilToInt(currentHealth) + " / " +
+                               Mathf.CeilToInt(maxHealth);
     }
 
     void BuildPauseOverlay()
@@ -223,6 +359,51 @@ public class TowerDefenseUI : MonoBehaviour
 
         pausedOverlay = overlay.gameObject;
         pausedOverlay.SetActive(false);
+    }
+
+    void BuildGameOverOverlay()
+    {
+        var overlay = NewImage("GameOverOverlay", transform, new Color(0, 0, 0, 0.75f));
+        Stretch(overlay.rectTransform);
+
+        var panel = NewImage("GameOverPanel", overlay.transform, panelColor).rectTransform;
+        panel.anchorMin = new Vector2(0.5f, 0.5f);
+        panel.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.sizeDelta = new Vector2(600, 360);
+
+        gameOverLabel = NewText(
+            "GameOverText",
+            panel,
+            "",
+            64,
+            Color.white,
+            TextAlignmentOptions.Center,
+            FontStyles.Bold
+        );
+        gameOverLabel.rectTransform.anchorMin = new Vector2(0, 0.55f);
+        gameOverLabel.rectTransform.anchorMax = new Vector2(1, 1);
+        gameOverLabel.rectTransform.offsetMin = new Vector2(24, 0);
+        gameOverLabel.rectTransform.offsetMax = new Vector2(-24, -24);
+
+        var restartButton = NewButton("RestartButton", panel, "Restart", accentColor);
+        SetEndGameButtonRect(restartButton.GetComponent<RectTransform>(), new Vector2(0, -55));
+        restartButton.onClick.AddListener(RestartLevel);
+
+        var menuButton = NewButton("MainMenuButton", panel, "Main Menu", buttonColor);
+        SetEndGameButtonRect(menuButton.GetComponent<RectTransform>(), new Vector2(0, -145));
+        menuButton.onClick.AddListener(ReturnToMainMenu);
+
+        overlay.raycastTarget = true;
+        gameOverOverlay = overlay.gameObject;
+        gameOverOverlay.SetActive(false);
+    }
+
+    void SetEndGameButtonRect(RectTransform rect, Vector2 position)
+    {
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(300, 70);
     }
 
     void BuildPlayArea()
