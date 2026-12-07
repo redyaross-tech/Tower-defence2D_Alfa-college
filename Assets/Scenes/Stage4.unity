@@ -154,6 +154,7 @@ MonoBehaviour:
   towerPrefabs:
   - {fileID: 6756958451028946995, guid: acd37c8c5b0deed44a2375af6df60196, type: 3}
   - {fileID: 6756958451028946995, guid: 6a2c64f83d8641f1b6c452ef043b9817, type: 3}
+  - {fileID: 6756958451028946995, guid: f6337c8eff0f4548ad77c0b4c8832148, type: 3}
   fillOfCell: 0.85
   towerSortingOrder: 5
   canBuildColor: {r: 0.4, g: 1, b: 0.4, a: 0.65}
@@ -548,6 +549,8 @@ MonoBehaviour:
     cost: 50
   - name: Interceptor
     cost: 100
+  - name: Sniper
+    cost: 150
   topBarHeight: 70
   sidePanelWidth: 300
   drawPlayAreaBackground: 0

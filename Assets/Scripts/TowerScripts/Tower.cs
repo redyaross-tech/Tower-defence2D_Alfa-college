@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Tower : MonoBehaviour
 {
+    private const float AimToleranceDegrees = 3f;
+
     [Header("References")]
     [SerializeField] private SOTowerScript towerData;
     [SerializeField] private GameObject projectilePrefab;
@@ -12,6 +14,7 @@ public class Tower : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float muzzleOffset = 0.75f;
     [SerializeField] private float turnSpeed = 360f;
+    [SerializeField] private bool waitForAim;
     // [SerializeField] private float range;
     // [SerializeField] private int damage;
     // [SerializeField] private float fireRate = 1f;
@@ -55,8 +58,8 @@ public class Tower : MonoBehaviour
     void Update()
     {
         GameObject target = FindTarget();
-        AimAt(target);
-        HandleShoot(target);
+        bool targetAligned = AimAt(target);
+        HandleShoot(target, targetAligned);
     }
 
     public void OnEnemyEnter(Collider2D other)
@@ -81,9 +84,9 @@ public class Tower : MonoBehaviour
         return enemiesInRange[0];
     }
 
-    void AimAt(GameObject target)
+    bool AimAt(GameObject target)
     {
-        if (target == null) return;
+        if (target == null) return false;
 
         Vector2 direction = target.transform.position - transform.position;
         float targetAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
@@ -94,12 +97,14 @@ public class Tower : MonoBehaviour
         {
             baseVisual.rotation = Quaternion.identity;
         }
+
+        return Mathf.Abs(Mathf.DeltaAngle(angle, targetAngle)) <= AimToleranceDegrees;
     }
 
-    void HandleShoot(GameObject target)
+    void HandleShoot(GameObject target, bool targetAligned)
     {
         cooldown -= Time.deltaTime;
-        if (cooldown > 0 || target == null) return;
+        if (cooldown > 0 || target == null || (waitForAim && !targetAligned)) return;
 
         Shoot(target);
         cooldown = 1f / towerData.FireRate;

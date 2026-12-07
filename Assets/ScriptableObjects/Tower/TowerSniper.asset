@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f18a86ec557a247278c031583c3df302, type: 3}
+  m_Name: TowerSniper
+  m_EditorClassIdentifier: Assembly-CSharp::SOTowerScript
+  basicPref: {fileID: 6756958451028946995, guid: f6337c8eff0f4548ad77c0b4c8832148, type: 3}
+  Name: Sniper
+  Range: 9
+  Damage: 10
+  FireRate: 0.3125
+  ProjectileSpeed: 45
