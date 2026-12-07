@@ -160,7 +160,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 2.5
+  m_Radius: 6
 --- !u!114 &3620530344560592878
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -335,3 +335,6 @@ MonoBehaviour:
   towerData: {fileID: 11400000, guid: c4ea36102a3a4b449c97a1c88f70bd19, type: 2}
   projectilePrefab: {fileID: 1510744844490140189, guid: 945b22332d57743948771b28feeb4155, type: 3}
   rangeCollider: {fileID: 167503522261826822}
+  muzzlePoint: {fileID: 0}
+  muzzleOffset: 0.75
+  turnSpeed: 360
