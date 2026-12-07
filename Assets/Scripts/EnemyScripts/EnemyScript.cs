@@ -10,7 +10,6 @@ public class EnemyScript : MonoBehaviour
     [Header("Fallbacks")]
     [Tooltip("Used when the enemy's EnemyData.Speed is 0 or missing, so enemies never stand still.")]
     public float FallbackSpeed = 3f;
-    [SerializeField] private int killReward = 10;
 
     // Corner points of the road in world space: first = spawn, last = goal
     private Vector3[] waypoints = new Vector3[0];
@@ -41,7 +40,7 @@ public class EnemyScript : MonoBehaviour
         if (currentHealth <= 0)
         {
             isDead = true;
-            EnemyKilled?.Invoke(killReward);
+            EnemyKilled?.Invoke(enemyData != null ? enemyData.GoldReward : 10);
             Destroy(gameObject);
         }
     }

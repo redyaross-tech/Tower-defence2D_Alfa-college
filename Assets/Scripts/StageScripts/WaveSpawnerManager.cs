@@ -20,6 +20,8 @@ public class WaveSpawnerManager : MonoBehaviour
     [SerializeField] private int amount = 5;
     [SerializeField] private int additionalEnemiesPerWave = 1;
     [SerializeField] private float delay;
+    [Tooltip("Chance to move the boss one place earlier, rolled again for each additional place.")]
+    [SerializeField, Range(0f, 1f)] private float bossMoveEarlierChance = 0.3f;
 
     private readonly List<GameObject> spawnedEnemies = new();
     private int currentWave;
@@ -77,8 +79,15 @@ public class WaveSpawnerManager : MonoBehaviour
         yield return new WaitUntil(() => road.IsBuilt);
 
         int enemiesThisWave = GetEnemiesThisWave();
-
+        List<GameObject> enemySpawnOrder = new List<GameObject>();
         for (int i = 0; i < enemiesThisWave; i++)
+        {
+            enemySpawnOrder.Add(GetEnemyPrefabForSpawn(i));
+        }
+        RandomizeEnemySpawnOrder(enemySpawnOrder);
+        RandomizeBossSpawnPosition(enemySpawnOrder);
+
+        for (int i = 0; i < enemySpawnOrder.Count; i++)
         {
             if (ui.IsGameOver)
                 yield break;
@@ -92,7 +101,7 @@ public class WaveSpawnerManager : MonoBehaviour
                 yield break;
             }
 
-            GameObject enemyPrefab = GetEnemyPrefabForSpawn(i);
+            GameObject enemyPrefab = enemySpawnOrder[i];
             GameObject enemy = Instantiate(enemyPrefab, waypoints[0], Quaternion.identity);
 
             enemy.GetComponent<NextPointData>().NextPointID = 1;
@@ -116,6 +125,50 @@ public class WaveSpawnerManager : MonoBehaviour
 
         spawnedEnemies.Clear();
         FinishWave();
+    }
+
+    private void RandomizeEnemySpawnOrder(List<GameObject> enemySpawnOrder)
+    {
+        if (currentWave < 3 || currentWave > 5)
+            return;
+
+        int shuffleCount = enemySpawnOrder.Count;
+        GameObject boss = GetUsablePrefab(3);
+        bool bossIsLast = currentWave == totalWaves &&
+                          shuffleCount > 0 &&
+                          enemySpawnOrder[shuffleCount - 1] == boss;
+        if (bossIsLast)
+            shuffleCount--;
+
+        for (int i = shuffleCount - 1; i > 0; i--)
+        {
+            int randomIndex = Random.Range(0, i + 1);
+            GameObject enemy = enemySpawnOrder[i];
+            enemySpawnOrder[i] = enemySpawnOrder[randomIndex];
+            enemySpawnOrder[randomIndex] = enemy;
+        }
+    }
+
+    private void RandomizeBossSpawnPosition(List<GameObject> enemySpawnOrder)
+    {
+        if (currentWave != totalWaves)
+            return;
+
+        GameObject boss = GetUsablePrefab(3);
+        if (boss == null)
+            return;
+
+        int bossIndex = enemySpawnOrder.IndexOf(boss);
+        if (bossIndex <= 0)
+            return;
+
+        float moveEarlierChance = Mathf.Clamp01(bossMoveEarlierChance);
+        while (bossIndex > 0 && Random.value < moveEarlierChance)
+        {
+            enemySpawnOrder[bossIndex] = enemySpawnOrder[bossIndex - 1];
+            enemySpawnOrder[bossIndex - 1] = boss;
+            bossIndex--;
+        }
     }
 
     void FinishWave()

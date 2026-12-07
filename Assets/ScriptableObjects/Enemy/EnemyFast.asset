@@ -17,3 +17,4 @@ MonoBehaviour:
   MaxHealth: 4
   Speed: 20
   Damage: 1
+  GoldReward: 12
