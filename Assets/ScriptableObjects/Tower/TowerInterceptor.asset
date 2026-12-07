@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SOTowerScript
   basicPref: {fileID: 6756958451028946995, guid: 6a2c64f83d8641f1b6c452ef043b9817, type: 3}
   Name: Interceptor
-  Range: 6
+  Range: 5
   Damage: 4
   FireRate: 0.5
   ProjectileSpeed: 35
