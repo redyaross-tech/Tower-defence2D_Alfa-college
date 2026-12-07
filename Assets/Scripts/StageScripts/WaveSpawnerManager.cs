@@ -8,6 +8,8 @@ using UnityEditor;
 public class WaveSpawnerManager : MonoBehaviour
 {
     private const int FirstStageWaveCap = 5;
+    private const float FirstStageBossMoveEarlierChance = 0.3f;
+    private const string FirstStageLevelName = "Stage1";
 
     [Header("References")]
     [SerializeField] private GameObject enemyPref;
@@ -20,13 +22,13 @@ public class WaveSpawnerManager : MonoBehaviour
     [SerializeField] private int amount = 5;
     [SerializeField] private int additionalEnemiesPerWave = 1;
     [SerializeField] private float delay;
-    [Tooltip("Chance to move the boss one place earlier, rolled again for each additional place.")]
-    [SerializeField, Range(0f, 1f)] private float bossMoveEarlierChance = 0.3f;
 
     private readonly List<GameObject> spawnedEnemies = new();
     private int currentWave;
     private int totalWaves = FirstStageWaveCap;
     private bool isSpawning;
+    private bool IsFirstStage => road != null && road.level != null &&
+                                 road.level.name == FirstStageLevelName;
 
     void OnEnable()
     {
@@ -129,16 +131,19 @@ public class WaveSpawnerManager : MonoBehaviour
 
     private void RandomizeEnemySpawnOrder(List<GameObject> enemySpawnOrder)
     {
-        if (currentWave < 3 || currentWave > 5)
+        if (IsFirstStage && (currentWave < 3 || currentWave > 5))
             return;
 
         int shuffleCount = enemySpawnOrder.Count;
-        GameObject boss = GetUsablePrefab(3);
-        bool bossIsLast = currentWave == totalWaves &&
-                          shuffleCount > 0 &&
-                          enemySpawnOrder[shuffleCount - 1] == boss;
-        if (bossIsLast)
-            shuffleCount--;
+        if (IsFirstStage)
+        {
+            GameObject boss = GetUsablePrefab(3);
+            bool bossIsLast = currentWave == totalWaves &&
+                              shuffleCount > 0 &&
+                              enemySpawnOrder[shuffleCount - 1] == boss;
+            if (bossIsLast)
+                shuffleCount--;
+        }
 
         for (int i = shuffleCount - 1; i > 0; i--)
         {
@@ -151,7 +156,7 @@ public class WaveSpawnerManager : MonoBehaviour
 
     private void RandomizeBossSpawnPosition(List<GameObject> enemySpawnOrder)
     {
-        if (currentWave != totalWaves)
+        if (!IsFirstStage || currentWave != totalWaves)
             return;
 
         GameObject boss = GetUsablePrefab(3);
@@ -162,8 +167,7 @@ public class WaveSpawnerManager : MonoBehaviour
         if (bossIndex <= 0)
             return;
 
-        float moveEarlierChance = Mathf.Clamp01(bossMoveEarlierChance);
-        while (bossIndex > 0 && Random.value < moveEarlierChance)
+        while (bossIndex > 0 && Random.value < FirstStageBossMoveEarlierChance)
         {
             enemySpawnOrder[bossIndex] = enemySpawnOrder[bossIndex - 1];
             enemySpawnOrder[bossIndex - 1] = boss;
