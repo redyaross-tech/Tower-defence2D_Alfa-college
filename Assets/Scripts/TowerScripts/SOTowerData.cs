@@ -13,6 +13,7 @@ public class SOTowerScript : ScriptableObject
     public bool ArmorPiercing;
     public float FireRate;
     public float ProjectileSpeed = 15f;
+    public AudioClip shootingSound;
     [Header("Charge")]
     public float SecondsPerCharge;
     public int MaxChargedDamage;

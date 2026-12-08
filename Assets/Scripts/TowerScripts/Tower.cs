@@ -7,7 +7,8 @@ public class Tower : MonoBehaviour
     [SerializeField] private SOTowerScript towerData;
     [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private CircleCollider2D rangeCollider;
-    [SerializeField] private Transform muzzlePoint;
+    private Transform muzzlePoint;
+    [SerializeField] private AudioSource audioSource;
 
     [Header("Settings")]
     [SerializeField] private float muzzleOffset = 0.75f;
@@ -136,6 +137,10 @@ public class Tower : MonoBehaviour
             transform.position,
             maxProjectileRange,
             towerData.ArmorPiercing);
+        if (towerData.shootingSound)
+        {
+            audioSource.PlayOneShot(towerData.shootingSound);
+        }
     }
 
     int GetDamageForShot()
