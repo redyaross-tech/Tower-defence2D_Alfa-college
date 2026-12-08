@@ -150,6 +150,10 @@ public class TowerBuilder : MonoBehaviour
             if (hasPrice[i])
             {
                 ui.SetTowerCost(i, prices[i]);
+                Tower tower = towerPrefabs[i].GetComponentInChildren<Tower>();
+                bool unlocked = tower.UnlockAfterStage <= 0 ||
+                                StageProgression.HasCompletedStage(tower.UnlockAfterStage);
+                ui.SetTowerUnlocked(i, unlocked, tower.UnlockAfterStage);
             }
         }
     }
@@ -221,6 +225,15 @@ public class TowerBuilder : MonoBehaviour
         if (index < 0 || index >= towerPrefabs.Length || towerPrefabs[index] == null)
         {
             Debug.LogWarning("TowerBuilder: no prefab assigned for tower " + (index + 1) + ".");
+            return;
+        }
+
+        Tower tower = towerPrefabs[index].GetComponentInChildren<Tower>();
+        if (tower != null && tower.UnlockAfterStage > 0 &&
+            !StageProgression.HasCompletedStage(tower.UnlockAfterStage))
+        {
+            Debug.LogWarning("TowerBuilder: " + tower.name + " is locked until Stage " +
+                             tower.UnlockAfterStage + " is completed.");
             return;
         }
 

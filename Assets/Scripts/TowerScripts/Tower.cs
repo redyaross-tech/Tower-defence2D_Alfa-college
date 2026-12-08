@@ -25,6 +25,7 @@ public class Tower : MonoBehaviour
                           Mathf.Max(Mathf.Abs(rangeCollider.transform.lossyScale.x),
                                     Mathf.Abs(rangeCollider.transform.lossyScale.y));
     public int Price => towerData.Price;
+    public int UnlockAfterStage => towerData.UnlockAfterStage;
     public float LoadPercent
     {
         get

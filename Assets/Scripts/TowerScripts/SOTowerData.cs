@@ -8,6 +8,8 @@ public class SOTowerScript : ScriptableObject
     [Header("Settings")]
     public string Name;
     public int Price;
+    [Tooltip("Stage that must be completed to unlock this tower. Use 0 for no requirement.")]
+    public int UnlockAfterStage;
     public float Range;
     public int Damage;
     public bool ArmorPiercing;

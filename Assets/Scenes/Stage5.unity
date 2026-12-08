@@ -320,9 +320,9 @@ MonoBehaviour:
   - {fileID: 8152447440593364538, guid: 9cbf4a76209666746a7c11cda6fada49, type: 3}
   road: {fileID: 1214824181}
   ui: {fileID: 1311997227}
-  amount: 5
+  amount: 7
   additionalEnemiesPerWave: 1
-  delay: 1
+  delay: 0.85
 --- !u!4 &896348143
 Transform:
   m_ObjectHideFlags: 0
@@ -402,8 +402,8 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f549eaec280f54a8b54677bf9ae0bfcb, type: 3}
   ui: {fileID: 1311997227}
   autoFitToCamera: 1
-  gridColumns: 16
-  gridRows: 9
+  gridColumns: 22
+  gridRows: 14
   reservedRight: 0.156
   reservedTop: 0.065
   origin: {x: -38.45467, y: -19}

@@ -60,6 +60,7 @@ public class TowerDefenseUI : MonoBehaviour
     TextMeshProUGUI healthText, waveText, scoreText, goldText;
 
     UIButton[] towerButtons;
+    bool[] towerUnlocked;
     UIButton startWaveButton;
     TextMeshProUGUI startWaveLabel;
 
@@ -147,7 +148,7 @@ public class TowerDefenseUI : MonoBehaviour
 
         for (int i = 0; i < towerButtons.Length; i++)
         {
-            towerButtons[i].interactable = gold >= towers[i].cost;
+            towerButtons[i].interactable = towerUnlocked[i] && gold >= towers[i].cost;
         }
     }
 
@@ -176,7 +177,38 @@ public class TowerDefenseUI : MonoBehaviour
         }
 
         label.text = GetTowerButtonLabel(index);
-        towerButtons[index].interactable = currentGold >= cost;
+        towerButtons[index].interactable = towerUnlocked[index] && currentGold >= cost;
+    }
+
+    public void SetTowerUnlocked(int index, bool unlocked, int requiredStage)
+    {
+        if (index < 0 || index >= towers.Length)
+        {
+            Debug.LogError("TowerDefenseUI: no tower entry at index " + index + ".");
+            return;
+        }
+
+        towerUnlocked[index] = unlocked;
+        if (towerButtons == null) return;
+
+        if (index >= towerButtons.Length || towerButtons[index] == null)
+        {
+            Debug.LogError("TowerDefenseUI: no button exists for tower " + (index + 1) + ".");
+            return;
+        }
+
+        TextMeshProUGUI label = towerButtons[index].GetComponentInChildren<TextMeshProUGUI>();
+        if (label == null)
+        {
+            Debug.LogError("TowerDefenseUI: tower button " + (index + 1) + " has no text label.");
+            return;
+        }
+
+        label.text = unlocked
+            ? GetTowerButtonLabel(index)
+            : towers[index].name + "\n<size=18><color=#FFD54F>" +
+              towers[index].cost + "g - Complete Stage " + requiredStage + "</color></size>";
+        towerButtons[index].interactable = unlocked && currentGold >= towers[index].cost;
     }
 
     string GetTowerButtonLabel(int index)
@@ -649,9 +681,11 @@ public class TowerDefenseUI : MonoBehaviour
 
         // Tower buttons
         towerButtons = new UIButton[towers.Length];
+        towerUnlocked = new bool[towers.Length];
 
         for (int i = 0; i < towers.Length; i++)
         {
+            towerUnlocked[i] = true;
             int index = i;
 
             var btn = NewButton(

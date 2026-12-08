@@ -487,6 +487,11 @@ public static class StageProgression
         return Mathf.Clamp(PlayerPrefs.GetInt(StageStarsKeyPrefix + stageNumber, 0), 0, 1);
     }
 
+    public static bool HasCompletedStage(int stageNumber)
+    {
+        return StarsForStage(stageNumber) > 0;
+    }
+
     public static int TotalStars(int stageCount)
     {
         int total = 0;

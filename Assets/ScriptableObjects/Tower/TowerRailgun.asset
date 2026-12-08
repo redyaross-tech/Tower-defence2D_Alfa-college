@@ -15,6 +15,7 @@ MonoBehaviour:
   basicPref: {fileID: 6756958451028946995, guid: 6a2c64f83d8641f1b6c452ef043b9817, type: 3}
   Name: Railgun
   Price: 350
+  UnlockAfterStage: 5
   Range: 10
   Damage: 1
   ArmorPiercing: 1

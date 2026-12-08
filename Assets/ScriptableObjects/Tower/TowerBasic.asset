@@ -15,6 +15,7 @@ MonoBehaviour:
   basicPref: {fileID: 6756958451028946995, guid: acd37c8c5b0deed44a2375af6df60196, type: 3}
   Name: TowerBasic
   Price: 50
+  UnlockAfterStage: 0
   Range: 2.5
   Damage: 2
   SecondsPerCharge: 0
