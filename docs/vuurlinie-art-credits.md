@@ -8,6 +8,7 @@
 | `Art/VFX/` en `Art/UI/` | Nieuwe projectassets in de stijl van Kor Hattı en de [Vuurlinie-mock-up](https://www.figma.com/design/CN0Nx7DsNXMazjmTRnmCGu). |
 | `Art/VFX/Puls/TurretBullet.png` | Nieuw energieschot, getekend voor Vuurlinie op basis van het oorspronkelijke Puls-effect. |
 | `Art/VFX/Puls/PlasmaBolt.png`, `IceShard.png` en `EnergyRing.png` | Drie voor Vuurlinie getekende alternatieven voor het energieschot. Unity gebruikt dezelfde importinstellingen en hetzelfde draaipunt. |
-| `Audio/SFX/` en `Audio/Music/` | Voor Vuurlinie gesynthetiseerde geluiden en originele muziekloop. Er zijn geen gedownloade geluiden, muziekfragmenten of samples verwerkt. |
+| `Audio/SFX/` | Voor Vuurlinie gesynthetiseerde geluiden. Er zijn geen gedownloade geluiden, muziekfragmenten of samples verwerkt. |
+| `Audio/Music/GloriousMorning.mp3` | “-Glorious morning-” van Waterflame. [Oorspronkelijke Newgrounds-release](https://www.newgrounds.com/audio/listen/91476), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Het audiobestand is ongewijzigd. De naamsvermelding en licentie horen bij verdere verspreiding. |
 
-De bestanden in dit pakket zijn afkomstig uit het eigen projectmateriaal en de daarop gebaseerde Unity-uitwerking. De assetpreview gebruikt Barlow Condensed onder de [SIL Open Font License](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). Het fontbestand wordt niet meegeleverd met het Unity-pakket.
+De eigen projectbestanden in dit pakket zijn afkomstig uit het eigen projectmateriaal en de daarop gebaseerde Unity-uitwerking. De assetpreview gebruikt Barlow Condensed onder de [SIL Open Font License](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). Het fontbestand wordt niet meegeleverd met het Unity-pakket.
