@@ -10,8 +10,10 @@ using UnityEngine;
 public class LevelData : ScriptableObject
 {
     [Header("Grid")]
-    public int gridColumns = 13;
-    public int gridRows = 8;
+    [Tooltip("Saved road grid width. Updated when the RoadPathRenderer grid width changes.")]
+    [Range(12, 32)] public int gridColumns = 16;
+    [Tooltip("Saved road grid height. Updated when the RoadPathRenderer grid height changes.")]
+    [Range(6, 18)] public int gridRows = 9;
 
     [Header("Road: every cell from the spawn (first) to the core (last). Row 0 = bottom.")]
     public List<Vector2Int> pathCells = new List<Vector2Int>();

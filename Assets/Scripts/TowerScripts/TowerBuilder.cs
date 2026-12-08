@@ -26,8 +26,8 @@ public class TowerBuilder : MonoBehaviour
     [Tooltip("Leave empty to use the Main Camera.")]
     public Camera cam;
 
-    [Header("Towers: same order as the buttons (Tower 1, Tower 2, Tower 3)")]
-    [Tooltip("Each prefab needs a Sprite Renderer. Costs come from the Towers list on TowerDefenseUI.")]
+    [Header("Towers: same order as the buttons")]
+    [Tooltip("Each prefab needs a Tower component. Prices and combat stats come from its tower data.")]
     public GameObject[] towerPrefabs;
 
     [Header("Look")]
@@ -83,12 +83,75 @@ public class TowerBuilder : MonoBehaviour
             Debug.LogWarning("TowerBuilder: " + towerPrefabs.Length + " tower prefabs but " + ui.towers.Length +
                              " tower buttons. Keep both lists in the same order and length.");
 
+        SortTowersByPrice(Mathf.Min(towerPrefabs.Length, ui.towers.Length));
+
         towersRoot = new GameObject("Towers").transform;
 
         Gold = road.level.startGold;
         ui.SetGold(Gold);
 
         ui.OnTowerSelected += SelectTower;
+    }
+
+    void SortTowersByPrice(int towerCount)
+    {
+        int[] prices = new int[towerCount];
+        bool[] hasPrice = new bool[towerCount];
+
+        for (int i = 0; i < towerCount; i++)
+        {
+            Tower tower = towerPrefabs[i] != null
+                ? towerPrefabs[i].GetComponentInChildren<Tower>()
+                : null;
+            if (tower == null)
+            {
+                Debug.LogError("TowerBuilder: tower prefab " + (i + 1) +
+                               " has no Tower component, so its price cannot be loaded.");
+                prices[i] = int.MaxValue;
+                continue;
+            }
+
+            if (tower.Price < 0)
+            {
+                Debug.LogError("TowerBuilder: tower prefab " + (i + 1) + " has a negative price.");
+                prices[i] = int.MaxValue;
+                continue;
+            }
+
+            prices[i] = tower.Price;
+            hasPrice[i] = true;
+        }
+
+        for (int i = 1; i < towerCount; i++)
+        {
+            int price = prices[i];
+            bool validPrice = hasPrice[i];
+            GameObject prefab = towerPrefabs[i];
+            TowerDefenseUI.TowerEntry entry = ui.towers[i];
+            int position = i - 1;
+
+            while (position >= 0 && prices[position] > price)
+            {
+                prices[position + 1] = prices[position];
+                hasPrice[position + 1] = hasPrice[position];
+                towerPrefabs[position + 1] = towerPrefabs[position];
+                ui.towers[position + 1] = ui.towers[position];
+                position--;
+            }
+
+            prices[position + 1] = price;
+            hasPrice[position + 1] = validPrice;
+            towerPrefabs[position + 1] = prefab;
+            ui.towers[position + 1] = entry;
+        }
+
+        for (int i = 0; i < towerCount; i++)
+        {
+            if (hasPrice[i])
+            {
+                ui.SetTowerCost(i, prices[i]);
+            }
+        }
     }
 
     void OnEnable()

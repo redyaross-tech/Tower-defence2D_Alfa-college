@@ -58,7 +58,9 @@ public class StageSelectUI : MonoBehaviour
 
     private UIButton[] stageButtons;
     private TextMeshProUGUI[] stageLabels;
+    private TextMeshProUGUI[] stageStars;
     private Image[] stageAccents;
+    private TextMeshProUGUI totalStarsLabel;
     private bool built;
 
     private void Awake()
@@ -95,13 +97,20 @@ public class StageSelectUI : MonoBehaviour
         for (int i = 0; i < stageButtons.Length; i++)
         {
             bool unlocked = (i + 1) <= highestUnlockedStage;
+            bool completed = StageProgression.StarsForStage(i + 1) > 0;
 
             stageButtons[i].interactable = unlocked;
             stageLabels[i].alpha = unlocked ? 1f : 0.4f;
+            stageStars[i].text = completed ? "★" : "☆";
+            stageStars[i].color = completed
+                ? new Color32(255, 213, 79, 255)
+                : new Color32(120, 130, 135, 255);
             stageAccents[i].color = unlocked
                 ? new Color32(238, 137, 67, 255)
                 : new Color32(80, 91, 94, 255);
         }
+
+        totalStarsLabel.text = "★  " + StageProgression.TotalStars(stageCount) + " / " + stageCount;
     }
 
     // =========================================================
@@ -183,6 +192,22 @@ public class StageSelectUI : MonoBehaviour
         subtitleRt.offsetMax = new Vector2(-padding, -120);
         subtitle.characterSpacing = 2f;
 
+        totalStarsLabel = NewText(
+            "TotalStars",
+            transform,
+            "",
+            28,
+            new Color32(255, 213, 79, 255),
+            TextAlignmentOptions.Right,
+            FontStyles.Bold
+        );
+        RectTransform totalStarsRt = totalStarsLabel.rectTransform;
+        totalStarsRt.anchorMin = new Vector2(1f, 1f);
+        totalStarsRt.anchorMax = new Vector2(1f, 1f);
+        totalStarsRt.pivot = new Vector2(1f, 1f);
+        totalStarsRt.sizeDelta = new Vector2(260f, 60f);
+        totalStarsRt.anchoredPosition = new Vector2(-32f, -30f);
+
         RectTransform headerRule = NewImage(
             "HeaderAccent",
             panel,
@@ -248,6 +273,7 @@ public class StageSelectUI : MonoBehaviour
         // Create stage buttons
         stageButtons = new UIButton[stageCount];
         stageLabels = new TextMeshProUGUI[stageCount];
+        stageStars = new TextMeshProUGUI[stageCount];
         stageAccents = new Image[stageCount];
 
         for (int i = 0; i < stageCount; i++)
@@ -282,6 +308,26 @@ public class StageSelectUI : MonoBehaviour
 
             stageLabels[i] =
                 btn.GetComponentInChildren<TextMeshProUGUI>();
+            RectTransform labelRt = stageLabels[i].rectTransform;
+            labelRt.anchorMin = new Vector2(0.05f, 0.24f);
+            labelRt.anchorMax = new Vector2(0.95f, 0.96f);
+            labelRt.offsetMin = Vector2.zero;
+            labelRt.offsetMax = Vector2.zero;
+
+            stageStars[i] = NewText(
+                "EarnedStar",
+                btn.transform,
+                "",
+                36,
+                new Color32(255, 213, 79, 255),
+                TextAlignmentOptions.Center,
+                FontStyles.Bold
+            );
+            RectTransform starRt = stageStars[i].rectTransform;
+            starRt.anchorMin = new Vector2(0f, 0f);
+            starRt.anchorMax = new Vector2(1f, 0.28f);
+            starRt.offsetMin = new Vector2(4f, 2f);
+            starRt.offsetMax = new Vector2(-4f, -2f);
         }
     }
 
@@ -428,9 +474,27 @@ public class StageSelectUI : MonoBehaviour
 public static class StageProgression
 {
     private const string HighestUnlockedStageKey = "HighestUnlockedStage";
+    private const string StageStarsKeyPrefix = "CompletedStageStars";
 
     public static int HighestUnlockedStage =>
         Mathf.Max(1, PlayerPrefs.GetInt(HighestUnlockedStageKey, 1));
+
+    public static int StarsForStage(int stageNumber)
+    {
+        if (stageNumber < 1)
+            return 0;
+
+        return Mathf.Clamp(PlayerPrefs.GetInt(StageStarsKeyPrefix + stageNumber, 0), 0, 1);
+    }
+
+    public static int TotalStars(int stageCount)
+    {
+        int total = 0;
+        for (int stage = 1; stage <= stageCount; stage++)
+            total += StarsForStage(stage);
+
+        return total;
+    }
 
     public static void RecordCompletion(string sceneName)
     {
@@ -443,12 +507,23 @@ public static class StageProgression
             return;
         }
 
-        int nextStage = completedStage + 1;
-        if (!Application.CanStreamedLevelBeLoaded("Stage" + nextStage) ||
-            nextStage <= HighestUnlockedStage)
-            return;
+        bool progressChanged = false;
+        string starsKey = StageStarsKeyPrefix + completedStage;
+        if (StarsForStage(completedStage) == 0)
+        {
+            PlayerPrefs.SetInt(starsKey, 1);
+            progressChanged = true;
+        }
 
-        PlayerPrefs.SetInt(HighestUnlockedStageKey, nextStage);
-        PlayerPrefs.Save();
+        int nextStage = completedStage + 1;
+        if (Application.CanStreamedLevelBeLoaded("Stage" + nextStage) &&
+            nextStage > HighestUnlockedStage)
+        {
+            PlayerPrefs.SetInt(HighestUnlockedStageKey, nextStage);
+            progressChanged = true;
+        }
+
+        if (progressChanged)
+            PlayerPrefs.Save();
     }
 }

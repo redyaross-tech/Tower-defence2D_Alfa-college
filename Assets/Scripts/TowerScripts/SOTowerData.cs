@@ -7,8 +7,13 @@ public class SOTowerScript : ScriptableObject
     [SerializeField] private GameObject basicPref;
     [Header("Settings")]
     public string Name;
+    public int Price;
     public float Range;
     public int Damage;
+    public bool ArmorPiercing;
     public float FireRate;
     public float ProjectileSpeed = 15f;
+    [Header("Charge")]
+    public float SecondsPerCharge;
+    public int MaxChargedDamage;
 }

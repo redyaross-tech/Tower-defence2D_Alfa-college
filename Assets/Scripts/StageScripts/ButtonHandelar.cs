@@ -3,9 +3,16 @@ using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
+    private static bool openStageSelectorOnNextLoad;
+
     [SerializeField] private GameObject mainMenuCanvas;
     [SerializeField] private GameObject stageSelectorCanvas;
     [SerializeField] private StageSelectUI stageSelectUI;
+
+    public static void RequestStageSelectorOnNextLoad()
+    {
+        openStageSelectorOnNextLoad = true;
+    }
 
     void Start()
     {
@@ -28,6 +35,12 @@ public class MenuManager : MonoBehaviour
         else
         {
             Debug.LogError("MenuManager: StageSelectorCanvas is missing its StageSelectUI component.", this);
+        }
+
+        if (openStageSelectorOnNextLoad)
+        {
+            openStageSelectorOnNextLoad = false;
+            OpenStageSelector();
         }
     }
 

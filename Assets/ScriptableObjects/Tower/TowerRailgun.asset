@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f18a86ec557a247278c031583c3df302, type: 3}
+  m_Name: TowerRailgun
+  m_EditorClassIdentifier: Assembly-CSharp::SOTowerScript
+  basicPref: {fileID: 6756958451028946995, guid: 6a2c64f83d8641f1b6c452ef043b9817, type: 3}
+  Name: Railgun
+  Price: 350
+  Range: 10
+  Damage: 1
+  ArmorPiercing: 1
+  FireRate: 0.25
+  ProjectileSpeed: 55
+  SecondsPerCharge: 1
+  MaxChargedDamage: 12

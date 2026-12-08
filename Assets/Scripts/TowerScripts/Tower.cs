@@ -19,10 +19,23 @@ public class Tower : MonoBehaviour
     private readonly List<GameObject> enemiesInRange = new();
     private Transform baseVisual;
     private float cooldown;
+    private float timeSinceLastShot;
 
     public float Range => rangeCollider.radius *
                           Mathf.Max(Mathf.Abs(rangeCollider.transform.lossyScale.x),
                                     Mathf.Abs(rangeCollider.transform.lossyScale.y));
+    public int Price => towerData.Price;
+    public float LoadPercent
+    {
+        get
+        {
+            int chargeDamage = towerData.MaxChargedDamage - towerData.Damage;
+            float fullChargeTime = towerData.SecondsPerCharge * chargeDamage;
+            return fullChargeTime > 0f
+                ? Mathf.Clamp01(timeSinceLastShot / fullChargeTime)
+                : 0f;
+        }
+    }
 
     void OnValidate()
     {
@@ -98,10 +111,16 @@ public class Tower : MonoBehaviour
 
     void HandleShoot(GameObject target)
     {
-        cooldown -= Time.deltaTime;
-        if (cooldown > 0 || target == null) return;
+        float deltaTime = Time.deltaTime;
+        cooldown -= deltaTime;
+        if (cooldown > 0 || target == null)
+        {
+            timeSinceLastShot += deltaTime;
+            return;
+        }
 
         Shoot(target);
+        timeSinceLastShot = 0f;
         cooldown = 1f / towerData.FireRate;
     }
 
@@ -112,10 +131,20 @@ public class Tower : MonoBehaviour
         float maxProjectileRange = Range + Vector3.Distance(transform.position, spawnPosition);
         projectile.GetComponent<Projectile>().SetTarget(
             target,
-            towerData.Damage,
+            GetDamageForShot(),
             towerData.ProjectileSpeed,
             transform.position,
-            maxProjectileRange);
+            maxProjectileRange,
+            towerData.ArmorPiercing);
+    }
+
+    int GetDamageForShot()
+    {
+        if (towerData.SecondsPerCharge <= 0f || towerData.MaxChargedDamage <= towerData.Damage)
+            return towerData.Damage;
+
+        int loadedDamage = Mathf.FloorToInt(timeSinceLastShot / towerData.SecondsPerCharge);
+        return Mathf.Min(towerData.Damage + loadedDamage, towerData.MaxChargedDamage);
     }
 
     Vector3 GetMuzzlePosition()

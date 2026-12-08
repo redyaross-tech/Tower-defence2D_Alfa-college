@@ -19,6 +19,11 @@ using UnityEngine;
 /// </summary>
 public class RoadPathRenderer : MonoBehaviour
 {
+    public const int MinimumGridColumns = 12;
+    public const int MaximumGridColumns = 32;
+    public const int MinimumGridRows = 6;
+    public const int MaximumGridRows = 18;
+
     [Header("Level")]
     [Tooltip("The level to draw. If empty, the fallback 'Corners' list at the bottom is used.")]
     public LevelData level;
@@ -32,9 +37,14 @@ public class RoadPathRenderer : MonoBehaviour
     public TowerDefenseUI ui;
     [Tooltip("Used when no UI is assigned: fits the grid to the main camera, leaving room for your HUD.")]
     public bool autoFitToCamera = true;
-    [Tooltip("Grid size when no Level is assigned (a Level has its own).")]
-    public int gridColumns = 13;
-    public int gridRows = 8;
+    [Tooltip("When enabled, the fitted grid may add rows or columns to better fill the play area.")]
+    public bool expandGridToFitArea;
+    [Range(MinimumGridColumns, MaximumGridColumns)]
+    [Tooltip("Grid columns (12-32). These are exact unless Expand Grid To Fit Area is enabled.")]
+    public int gridColumns = 16;
+    [Range(MinimumGridRows, MaximumGridRows)]
+    [Tooltip("Grid rows (6-18). These are exact unless Expand Grid To Fit Area is enabled.")]
+    public int gridRows = 9;
     [Range(0f, 0.5f)] public float reservedRight = 0.156f;  // side panel: 300 / 1920
     [Range(0f, 0.5f)] public float reservedTop = 0.065f;    // top bar: 70 / 1080
 
@@ -79,13 +89,62 @@ public class RoadPathRenderer : MonoBehaviour
 
     readonly List<Vector2Int> cells = new List<Vector2Int>();
     readonly HashSet<Vector2Int> pathCells = new HashSet<Vector2Int>();
+    int fittedGridColumns;
+    int fittedGridRows;
+    Vector2 fittedAreaOrigin;
+    Vector2 fittedAreaSize;
+    bool hasFittedArea;
 
     /// <summary>The core object on the last cell of the path (null if there is none).</summary>
     public Transform Core { get; private set; }
 
-    /// <summary>Grid size: from the Level if there is one, otherwise from this component.</summary>
-    public int GridColumns { get { return level != null ? level.gridColumns : gridColumns; } }
-    public int GridRows { get { return level != null ? level.gridRows : gridRows; } }
+    /// <summary>Grid size: fitted dimensions, or the component/path dimensions before fitting.</summary>
+    public int GridColumns { get { return fittedGridColumns > 0 ? fittedGridColumns : ConfiguredGridColumns; } }
+    public int GridRows { get { return fittedGridRows > 0 ? fittedGridRows : ConfiguredGridRows; } }
+
+    int ConfiguredGridColumns
+    {
+        get
+        {
+            return Mathf.Clamp(
+                Mathf.Max(gridColumns, GetPathGridColumns()),
+                MinimumGridColumns,
+                MaximumGridColumns);
+        }
+    }
+
+    int ConfiguredGridRows
+    {
+        get
+        {
+            return Mathf.Clamp(
+                Mathf.Max(gridRows, GetPathGridRows()),
+                MinimumGridRows,
+                MaximumGridRows);
+        }
+    }
+
+    int GetPathGridColumns()
+    {
+        IList<Vector2Int> path = level != null ? (IList<Vector2Int>)level.pathCells : corners;
+        int columns = 0;
+        if (path == null) return columns;
+
+        foreach (Vector2Int cell in path)
+            columns = Mathf.Max(columns, cell.x + 1);
+        return columns;
+    }
+
+    int GetPathGridRows()
+    {
+        IList<Vector2Int> path = level != null ? (IList<Vector2Int>)level.pathCells : corners;
+        int rows = 0;
+        if (path == null) return rows;
+
+        foreach (Vector2Int cell in path)
+            rows = Mathf.Max(rows, cell.y + 1);
+        return rows;
+    }
 
     System.Collections.IEnumerator Start()
     {
@@ -157,6 +216,7 @@ public class RoadPathRenderer : MonoBehaviour
     // Fits the grid inside a UI rectangle (Overlay canvas: its world corners are screen pixels)
     void FitToRect(RectTransform rect)
     {
+        hasFittedArea = false;
         var cam = Camera.main;
         if (cam == null || !cam.orthographic || rect == null)
         {
@@ -171,9 +231,7 @@ public class RoadPathRenderer : MonoBehaviour
 
         float rw = tr.x - bl.x;
         float rh = tr.y - bl.y;
-        cellSize = Mathf.Min(rw / GridColumns, rh / GridRows);
-        origin = new Vector2(bl.x + (rw - cellSize * GridColumns) / 2f,
-                             bl.y + (rh - cellSize * GridRows) / 2f);
+        FitGridToArea(bl, rw, rh);
     }
 
     [ContextMenu("Fit Grid To Main Camera")]
@@ -185,6 +243,7 @@ public class RoadPathRenderer : MonoBehaviour
     /// <summary>Fits the grid to the main camera, leaving room for the HUD.</summary>
     public void FitToCamera(bool quiet = false)
     {
+        hasFittedArea = false;
         var cam = Camera.main;
         if (cam == null || !cam.orthographic)
         {
@@ -196,10 +255,56 @@ public class RoadPathRenderer : MonoBehaviour
         float h = cam.orthographicSize * 2f;
         float w = h * cam.aspect;
 
-        cellSize = Mathf.Min(w * (1f - reservedRight) / GridColumns,
-                             h * (1f - reservedTop) / GridRows);
-        origin = new Vector2(cam.transform.position.x - w / 2f,
-                             cam.transform.position.y - h / 2f);
+        FitGridToArea(
+            new Vector2(cam.transform.position.x - w / 2f, cam.transform.position.y - h / 2f),
+            w * (1f - reservedRight),
+            h * (1f - reservedTop));
+    }
+
+    void FitGridToArea(Vector2 bottomLeft, float width, float height)
+    {
+        if (width <= 0f || height <= 0f)
+        {
+            Debug.LogWarning("RoadPathRenderer: the fitted play area must have positive width and height.");
+            hasFittedArea = false;
+            fittedGridColumns = 0;
+            fittedGridRows = 0;
+            return;
+        }
+
+        fittedAreaOrigin = bottomLeft;
+        fittedAreaSize = new Vector2(width, height);
+        hasFittedArea = true;
+
+        int minColumns = ConfiguredGridColumns;
+        int minRows = ConfiguredGridRows;
+        float sizeFromWidth = width / minColumns;
+        float sizeFromHeight = height / minRows;
+
+        fittedGridColumns = minColumns;
+        fittedGridRows = minRows;
+
+        if (expandGridToFitArea && sizeFromWidth > sizeFromHeight)
+        {
+            fittedGridColumns = Mathf.Clamp(
+                Mathf.RoundToInt(width / sizeFromHeight),
+                minColumns,
+                MaximumGridColumns);
+        }
+        else if (expandGridToFitArea)
+        {
+            fittedGridRows = Mathf.Clamp(
+                Mathf.RoundToInt(height / sizeFromWidth),
+                minRows,
+                MaximumGridRows);
+        }
+
+        cellSize = Mathf.Min(width / fittedGridColumns, height / fittedGridRows);
+        float gridWidth = fittedGridColumns * cellSize;
+        float gridHeight = fittedGridRows * cellSize;
+        origin = new Vector2(
+            bottomLeft.x + (width - gridWidth) / 2f,
+            bottomLeft.y + (height - gridHeight) / 2f);
     }
 
     // =====================================================================
@@ -209,8 +314,19 @@ public class RoadPathRenderer : MonoBehaviour
     /// <summary>Redraws the road. Works in play mode and in edit mode (used by the Scene-view painter).</summary>
     public void Rebuild()
     {
-        if (!Application.isPlaying && autoFitToCamera)
-            FitToCamera(true);
+        if (!Application.isPlaying)
+        {
+            if (autoFitToCamera)
+            {
+                FitToCamera(true);
+            }
+            else
+            {
+                fittedGridColumns = 0;
+                fittedGridRows = 0;
+                hasFittedArea = false;
+            }
+        }
 
         Build();
     }
@@ -298,7 +414,7 @@ public class RoadPathRenderer : MonoBehaviour
         Core = go.transform;
     }
 
-    // A flat colored rectangle behind the road, covering the whole grid
+    // A flat colored rectangle behind the road, filling the fitted play area
     void BuildBackground(Transform root)
     {
         var go = new GameObject("Background");
@@ -314,10 +430,17 @@ public class RoadPathRenderer : MonoBehaviour
         sr.color = backgroundColor;
         sr.sortingOrder = sortingOrder - 5;   // well behind the road tiles
 
-        float w = GridColumns * cellSize;
-        float h = GridRows * cellSize;
-        go.transform.position = new Vector3(origin.x + w / 2f, origin.y + h / 2f, 0f);
-        go.transform.localScale = new Vector3(w, h, 1f);
+        Vector2 backgroundOrigin = hasFittedArea
+            ? fittedAreaOrigin
+            : origin;
+        Vector2 backgroundSize = hasFittedArea
+            ? fittedAreaSize
+            : new Vector2(GridColumns * cellSize, GridRows * cellSize);
+        go.transform.position = new Vector3(
+            backgroundOrigin.x + backgroundSize.x / 2f,
+            backgroundOrigin.y + backgroundSize.y / 2f,
+            0f);
+        go.transform.localScale = new Vector3(backgroundSize.x, backgroundSize.y, 1f);
     }
 
     // Collects every cell of the path (from the Level, or from the fallback corners)

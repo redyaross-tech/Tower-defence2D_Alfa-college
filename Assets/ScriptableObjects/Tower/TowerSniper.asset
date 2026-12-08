@@ -10,11 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f18a86ec557a247278c031583c3df302, type: 3}
-  m_Name: TowerInterceptor
+  m_Name: TowerSniper
   m_EditorClassIdentifier: Assembly-CSharp::SOTowerScript
-  basicPref: {fileID: 6756958451028946995, guid: 6a2c64f83d8641f1b6c452ef043b9817, type: 3}
-  Name: Interceptor
-  Range: 5
-  Damage: 4
+  basicPref: {fileID: 6756958451028946995, guid: 63c13e9b0c3e4df9b2f1cd996e04abdf, type: 3}
+  Name: Sniper
+  Price: 200
+  Range: 8
+  Damage: 8
+  ArmorPiercing: 0
   FireRate: 0.5
-  ProjectileSpeed: 35
+  ProjectileSpeed: 45
+  SecondsPerCharge: 0
+  MaxChargedDamage: 0

@@ -15,11 +15,22 @@ using UnityEngine;
 [CustomEditor(typeof(RoadPathRenderer))]
 public class RoadPathRendererEditor : Editor
 {
+    const string GridColumnsControlName = "RoadPathGridColumns";
+    const string GridRowsControlName = "RoadPathGridRows";
+
     static bool paintMode;
     string status = "";
+    string gridColumnsText;
+    string gridRowsText;
+    int lastGridColumns;
+    int lastGridRows;
+    bool gridTextInitialized;
 
     void OnEnable()
     {
+        var road = target as RoadPathRenderer;
+        if (road != null)
+            ResetGridText(road);
         Undo.undoRedoPerformed += RefreshPreview;
     }
 
@@ -43,7 +54,7 @@ public class RoadPathRendererEditor : Editor
     {
         var road = (RoadPathRenderer)target;
 
-        DrawDefaultInspector();
+        DrawRoadRendererProperties(road);
 
         GUILayout.Space(10);
         EditorGUILayout.LabelField("Level editor", EditorStyles.boldLabel);
@@ -109,9 +120,191 @@ public class RoadPathRendererEditor : Editor
                 EditorGUILayout.HelpBox(p, MessageType.Warning);
 
         EditorGUILayout.HelpBox(
-            "The preview needs the Road_* sprites in 'Road Sprites'. Grid size, start gold, health and " +
-            "waves are edited on the Level asset itself.",
+            "The preview needs the Road_* sprites in 'Road Sprites'. Grid values on this component set " +
+            "the scene grid and are copied to the Level asset when changed. Start gold, health and waves " +
+            "are edited on the Level asset.",
             MessageType.None);
+    }
+
+    void DrawRoadRendererProperties(RoadPathRenderer road)
+    {
+        serializedObject.Update();
+        SerializedProperty columns = serializedObject.FindProperty("gridColumns");
+        SerializedProperty rows = serializedObject.FindProperty("gridRows");
+        SerializedProperty levelProperty = serializedObject.FindProperty("level");
+
+        SerializedProperty property = serializedObject.GetIterator();
+        bool enterChildren = true;
+        while (property.NextVisible(enterChildren))
+        {
+            enterChildren = false;
+            if (property.name == "gridColumns")
+            {
+                DrawGridSizeProperties(
+                    road,
+                    (LevelData)levelProperty.objectReferenceValue,
+                    columns,
+                    rows,
+                    serializedObject.FindProperty("corners"));
+                continue;
+            }
+
+            if (property.name == "gridRows")
+                continue;
+
+            using (new EditorGUI.DisabledScope(property.name == "m_Script"))
+                EditorGUILayout.PropertyField(property, true);
+        }
+
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    void DrawGridSizeProperties(
+        RoadPathRenderer road,
+        LevelData level,
+        SerializedProperty columns,
+        SerializedProperty rows,
+        SerializedProperty fallbackCorners)
+    {
+        SyncGridText(road);
+
+        Event currentEvent = Event.current;
+        bool submitColumns = IsEnterPressed(currentEvent, GridColumnsControlName);
+        bool submitRows = IsEnterPressed(currentEvent, GridRowsControlName);
+
+        GUI.SetNextControlName(GridColumnsControlName);
+        gridColumnsText = EditorGUILayout.TextField(
+            new GUIContent(columns.displayName, columns.tooltip), gridColumnsText);
+        GUI.SetNextControlName(GridRowsControlName);
+        gridRowsText = EditorGUILayout.TextField(
+            new GUIContent(rows.displayName, rows.tooltip), gridRowsText);
+        EditorGUILayout.LabelField("Press Enter to apply grid changes.", EditorStyles.miniLabel);
+
+        if (submitColumns || submitRows)
+        {
+            currentEvent.Use();
+            CommitGridSize(
+                road,
+                level,
+                columns,
+                rows,
+                fallbackCorners);
+        }
+    }
+
+    void CommitGridSize(
+        RoadPathRenderer road,
+        LevelData level,
+        SerializedProperty columns,
+        SerializedProperty rows,
+        SerializedProperty fallbackCorners)
+    {
+        int requestedColumns;
+        int requestedRows;
+        if (!int.TryParse(gridColumnsText, out requestedColumns) ||
+            !int.TryParse(gridRowsText, out requestedRows))
+        {
+            ResetGridText(road);
+            return;
+        }
+
+        requestedColumns = Mathf.Clamp(
+            requestedColumns,
+            RoadPathRenderer.MinimumGridColumns,
+            RoadPathRenderer.MaximumGridColumns);
+        requestedRows = Mathf.Clamp(
+            requestedRows,
+            RoadPathRenderer.MinimumGridRows,
+            RoadPathRenderer.MaximumGridRows);
+
+        bool mapWouldBeOutsideGrid = GridWouldExcludeMap(
+            level, road.corners, requestedColumns, requestedRows);
+        if (mapWouldBeOutsideGrid &&
+            !EditorUtility.DisplayDialog(
+                "Grid smaller than map",
+                "The new grid size is smaller than the saved road. Do you want to delete the map? " +
+                "Confirming clears the road path.",
+                "Yes, delete the map",
+                "No, keep the current grid"))
+        {
+            ResetGridText(road);
+            return;
+        }
+
+        columns.intValue = requestedColumns;
+        rows.intValue = requestedRows;
+
+        if (level != null)
+        {
+            Undo.RecordObject(level, mapWouldBeOutsideGrid ? "Delete map" : "Resize level grid");
+            if (mapWouldBeOutsideGrid && level.pathCells != null)
+                level.pathCells.Clear();
+
+            level.gridColumns = requestedColumns;
+            level.gridRows = requestedRows;
+            EditorUtility.SetDirty(level);
+        }
+        else if (mapWouldBeOutsideGrid)
+        {
+            Undo.RecordObject(road, "Delete map");
+            fallbackCorners.arraySize = 0;
+        }
+
+        gridColumnsText = requestedColumns.ToString();
+        gridRowsText = requestedRows.ToString();
+        lastGridColumns = requestedColumns;
+        lastGridRows = requestedRows;
+    }
+
+    static bool IsEnterPressed(Event currentEvent, string controlName)
+    {
+        return currentEvent.rawType == EventType.KeyDown &&
+               (currentEvent.keyCode == KeyCode.Return || currentEvent.keyCode == KeyCode.KeypadEnter) &&
+               GUI.GetNameOfFocusedControl() == controlName;
+    }
+
+    static bool GridWouldExcludeMap(LevelData level, Vector2Int[] fallbackPath, int columns, int rows)
+    {
+        IList<Vector2Int> path = level != null ? (IList<Vector2Int>)level.pathCells : fallbackPath;
+        if (path == null)
+            return false;
+
+        foreach (Vector2Int cell in path)
+        {
+            if (cell.x < 0 || cell.y < 0 || cell.x >= columns || cell.y >= rows)
+                return true;
+        }
+
+        return false;
+    }
+
+    void SyncGridText(RoadPathRenderer road)
+    {
+        string focusedControl = GUI.GetNameOfFocusedControl();
+        if (!gridTextInitialized || (road.gridColumns != lastGridColumns &&
+                                     focusedControl != GridColumnsControlName))
+        {
+            gridColumnsText = road.gridColumns.ToString();
+            lastGridColumns = road.gridColumns;
+        }
+
+        if (!gridTextInitialized || (road.gridRows != lastGridRows &&
+                                     focusedControl != GridRowsControlName))
+        {
+            gridRowsText = road.gridRows.ToString();
+            lastGridRows = road.gridRows;
+        }
+
+        gridTextInitialized = true;
+    }
+
+    void ResetGridText(RoadPathRenderer road)
+    {
+        gridColumnsText = road.gridColumns.ToString();
+        gridRowsText = road.gridRows.ToString();
+        lastGridColumns = road.gridColumns;
+        lastGridRows = road.gridRows;
+        gridTextInitialized = true;
     }
 
     // =====================================================================
@@ -166,8 +359,8 @@ public class RoadPathRendererEditor : Editor
     void DrawGrid(RoadPathRenderer road, LevelData level)
     {
         float s = road.cellSize;
-        int cols = level.gridColumns;
-        int rows = level.gridRows;
+        int cols = road.GridColumns;
+        int rows = road.GridRows;
         Vector3 o = new Vector3(road.origin.x, road.origin.y, 0f);
 
         // Grid lines

@@ -15,6 +15,8 @@ MonoBehaviour:
   basicPref: {fileID: 8152447440593364538, guid: 9cbf4a76209666746a7c11cda6fada49, type: 3}
   Name: Boss
   MaxHealth: 150
+  Armor: 24
+  ArmorDamageReductionExponent: 0.5
   Speed: 7
   Damage: 50
   GoldReward: 100

@@ -15,15 +15,16 @@ public class TowerDefenseUI : MonoBehaviour
     public class TowerEntry
     {
         public string name = "Tower";
+        [HideInInspector]
         public int cost = 50;
     }
 
     [Header("Towers")]
     public TowerEntry[] towers =
     {
-        new TowerEntry { name = "Tower 1", cost = 50 },
-        new TowerEntry { name = "Tower 2", cost = 100 },
-        new TowerEntry { name = "Tower 3", cost = 150 },
+        new TowerEntry { name = "Basic Tower", cost = 50 },
+        new TowerEntry { name = "Railgun", cost = 350 },
+        new TowerEntry { name = "Sniper", cost = 200 },
     };
 
     [Header("Start values")]
@@ -72,6 +73,8 @@ public class TowerDefenseUI : MonoBehaviour
     GameObject bossHealthPanel;
     RectTransform bossHealthFill;
     TextMeshProUGUI bossHealthLabel;
+    RectTransform bossArmorFill;
+    TextMeshProUGUI bossArmorLabel;
     EnemyScript currentBoss;
     bool isPaused;
     bool gameEnded;
@@ -146,6 +149,40 @@ public class TowerDefenseUI : MonoBehaviour
         {
             towerButtons[i].interactable = gold >= towers[i].cost;
         }
+    }
+
+    public void SetTowerCost(int index, int cost)
+    {
+        if (index < 0 || index >= towers.Length)
+        {
+            Debug.LogError("TowerDefenseUI: no tower entry at index " + index + ".");
+            return;
+        }
+
+        towers[index].cost = cost;
+        if (towerButtons == null) return;
+
+        if (index >= towerButtons.Length || towerButtons[index] == null)
+        {
+            Debug.LogError("TowerDefenseUI: no button exists for tower " + (index + 1) + ".");
+            return;
+        }
+
+        TextMeshProUGUI label = towerButtons[index].GetComponentInChildren<TextMeshProUGUI>();
+        if (label == null)
+        {
+            Debug.LogError("TowerDefenseUI: tower button " + (index + 1) + " has no text label.");
+            return;
+        }
+
+        label.text = GetTowerButtonLabel(index);
+        towerButtons[index].interactable = currentGold >= cost;
+    }
+
+    string GetTowerButtonLabel(int index)
+    {
+        return towers[index].name + "\n<size=20><color=#FFD54F>" +
+               towers[index].cost + "g</color></size>";
     }
 
     public void SetWave(int current, int total)
@@ -227,6 +264,20 @@ public class TowerDefenseUI : MonoBehaviour
         SceneManager.LoadScene(sceneName);
     }
 
+    void ReturnToStageSelector()
+    {
+        const string sceneName = "MainMenu";
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError("TowerDefenseUI: the MainMenu scene is not included in the build.");
+            return;
+        }
+
+        MenuManager.RequestStageSelectorOnNextLoad();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sceneName);
+    }
+
     public void TogglePause()
     {
         SetPaused(!isPaused);
@@ -285,26 +336,39 @@ public class TowerDefenseUI : MonoBehaviour
         panelRect.anchorMax = new Vector2(0.5f, 1f);
         panelRect.pivot = new Vector2(0.5f, 1f);
         panelRect.anchoredPosition = new Vector2(0f, -topBarHeight - 12f);
-        panelRect.sizeDelta = new Vector2(600f, 42f);
+        panelRect.sizeDelta = new Vector2(600f, 64f);
 
-        var fill = NewImage("Fill", panel.transform, healthColor);
-        fill.raycastTarget = false;
-        bossHealthFill = fill.rectTransform;
-        bossHealthFill.anchorMin = Vector2.zero;
-        bossHealthFill.anchorMax = Vector2.one;
-        bossHealthFill.offsetMin = new Vector2(3f, 3f);
-        bossHealthFill.offsetMax = new Vector2(-3f, -3f);
+        var healthBackground = NewImage("HealthBackground", panel.transform, new Color32(15, 15, 24, 255));
+        var healthRect = healthBackground.rectTransform;
+        healthRect.anchorMin = new Vector2(0f, 0.5f);
+        healthRect.anchorMax = Vector2.one;
+        healthRect.offsetMin = new Vector2(3f, 2f);
+        healthRect.offsetMax = new Vector2(-3f, -2f);
 
-        bossHealthLabel = NewText(
-            "BossHealthText",
-            panel.transform,
-            "BOSS",
-            22,
-            Color.white,
-            TextAlignmentOptions.Center,
-            FontStyles.Bold
-        );
+        var healthFill = NewImage("HealthFill", healthBackground.transform, healthColor);
+        healthFill.raycastTarget = false;
+        bossHealthFill = healthFill.rectTransform;
+        Stretch(bossHealthFill);
+
+        bossHealthLabel = NewText("BossHealthText", healthBackground.transform, "BOSS", 20,
+            Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
         Stretch(bossHealthLabel.rectTransform);
+
+        var armorBackground = NewImage("ArmorBackground", panel.transform, new Color32(15, 15, 24, 255));
+        var armorRect = armorBackground.rectTransform;
+        armorRect.anchorMin = Vector2.zero;
+        armorRect.anchorMax = new Vector2(1f, 0.5f);
+        armorRect.offsetMin = new Vector2(3f, 2f);
+        armorRect.offsetMax = new Vector2(-3f, -2f);
+
+        var armorFill = NewImage("ArmorFill", armorBackground.transform, new Color32(52, 152, 219, 255));
+        armorFill.raycastTarget = false;
+        bossArmorFill = armorFill.rectTransform;
+        Stretch(bossArmorFill);
+
+        bossArmorLabel = NewText("BossArmorText", armorBackground.transform, "ARMOR", 18,
+            Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+        Stretch(bossArmorLabel.rectTransform);
 
         bossHealthPanel = panel.gameObject;
         bossHealthPanel.SetActive(false);
@@ -312,9 +376,7 @@ public class TowerDefenseUI : MonoBehaviour
 
     void UpdateBossHealthBar()
     {
-        float maxHealth = currentBoss.enemyData != null
-            ? currentBoss.enemyData.MaxHealth
-            : 0f;
+        float maxHealth = currentBoss.MaxHealth;
         float currentHealth = currentBoss.CurrentHealth;
         float ratio = maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
         string bossName = currentBoss.enemyData != null &&
@@ -324,8 +386,16 @@ public class TowerDefenseUI : MonoBehaviour
 
         bossHealthFill.anchorMax = new Vector2(ratio, 1f);
         bossHealthLabel.text = bossName + "  |  " +
-                               Mathf.CeilToInt(currentHealth) + " / " +
-                               Mathf.CeilToInt(maxHealth);
+                               Mathf.CeilToInt(ratio * 100f) + "%";
+
+        float armorRatio = currentBoss.MaxArmor > 0f
+            ? Mathf.Clamp01(currentBoss.CurrentArmor / currentBoss.MaxArmor)
+            : 0f;
+        bossArmorFill.anchorMax = new Vector2(armorRatio, 1f);
+        bossArmorLabel.text = currentBoss.MaxArmor > 0f
+            ? "ARMOR  |  " + Mathf.CeilToInt(currentBoss.CurrentArmor) +
+              " / " + Mathf.CeilToInt(currentBoss.MaxArmor)
+            : "NO ARMOR";
     }
 
     void BuildPauseOverlay()
@@ -345,9 +415,14 @@ public class TowerDefenseUI : MonoBehaviour
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = new Vector2(-sidePanelWidth, -topBarHeight);
 
+        var panel = NewImage("PauseMenuPanel", overlay.transform, panelColor).rectTransform;
+        panel.anchorMin = new Vector2(0.5f, 0.5f);
+        panel.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.sizeDelta = new Vector2(500f, 360f);
+
         var text = NewText(
             "PausedText",
-            overlay.transform,
+            panel,
             "PAUSED",
             72,
             Color.white,
@@ -355,7 +430,18 @@ public class TowerDefenseUI : MonoBehaviour
             FontStyles.Bold
         );
 
-        Stretch(text.rectTransform);
+        text.rectTransform.anchorMin = new Vector2(0f, 0.62f);
+        text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.offsetMin = new Vector2(12f, 0f);
+        text.rectTransform.offsetMax = new Vector2(-12f, -12f);
+
+        var resumeButton = NewButton("ResumeButton", panel, "Resume", accentColor);
+        SetEndGameButtonRect(resumeButton.GetComponent<RectTransform>(), new Vector2(0f, -45f));
+        resumeButton.onClick.AddListener(TogglePause);
+
+        var stageSelectorButton = NewButton("StageSelectorButton", panel, "Back to Stage Select", buttonColor);
+        SetEndGameButtonRect(stageSelectorButton.GetComponent<RectTransform>(), new Vector2(0f, -130f));
+        stageSelectorButton.onClick.AddListener(ReturnToStageSelector);
 
         pausedOverlay = overlay.gameObject;
         pausedOverlay.SetActive(false);
@@ -571,8 +657,7 @@ public class TowerDefenseUI : MonoBehaviour
             var btn = NewButton(
                 "TowerButton" + (i + 1),
                 panel,
-                towers[i].name + "\n<size=20><color=#FFD54F>" +
-                towers[i].cost + "g</color></size>",
+                GetTowerButtonLabel(i),
                 buttonColor
             );
 
