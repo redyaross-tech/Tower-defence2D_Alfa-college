@@ -19,4 +19,4 @@ MonoBehaviour:
   ArmorDamageReductionExponent: 0.5
   Speed: 5
   Damage: 2
-  GoldReward: 30
+  GoldReward: 50

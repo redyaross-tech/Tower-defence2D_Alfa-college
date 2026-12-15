@@ -402,12 +402,13 @@ MonoBehaviour:
   - {fileID: 21300000, guid: f549eaec280f54a8b54677bf9ae0bfcb, type: 3}
   ui: {fileID: 1311997227}
   autoFitToCamera: 1
+  expandGridToFitArea: 0
   gridColumns: 16
-  gridRows: 9
+  gridRows: 12
   reservedRight: 0.156
   reservedTop: 0.065
-  origin: {x: -38.45467, y: -19}
-  cellSize: 4.44125
+  origin: {x: -28.16207, y: -19}
+  cellSize: 2.9608333
   sortingOrder: -10
   drawBackground: 1
   backgroundColor: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}
