@@ -295,4 +295,4 @@ MonoBehaviour:
   - {x: 23, y: 17}
   startGold: 100
   maxHealth: 18
-  totalWaves: 10
+  totalWaves: 100
