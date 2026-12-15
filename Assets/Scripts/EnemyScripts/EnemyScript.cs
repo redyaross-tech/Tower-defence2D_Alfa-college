@@ -70,9 +70,15 @@ public class EnemyScript : MonoBehaviour
         }
 
         currentHealth -= amount;
+        Die();
+    }
+
+    void Die()
+    {
         if (currentHealth <= 0)
         {
             isDead = true;
+            AudioManager.Instance.PlaySFX(enemyData.deathSound);
             EnemyKilled?.Invoke(enemyData != null ? enemyData.GoldReward : 10);
             Destroy(gameObject);
         }

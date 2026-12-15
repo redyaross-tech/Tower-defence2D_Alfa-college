@@ -17,4 +17,6 @@ public class SOTowerScript : ScriptableObject
     [Header("Charge")]
     public float SecondsPerCharge;
     public int MaxChargedDamage;
+    [Header("Sound Settings")]
+    public AudioClip shootSound;
 }

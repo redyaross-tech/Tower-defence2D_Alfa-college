@@ -17,7 +17,9 @@ MonoBehaviour:
   Price: 50
   Range: 2.5
   Damage: 2
-  SecondsPerCharge: 0
-  MaxChargedDamage: 0
+  ArmorPiercing: 0
   FireRate: 3
   ProjectileSpeed: 15
+  shootingSound: {fileID: 8300000, guid: af78744ee88852e2802ab79c28e021e7, type: 3}
+  SecondsPerCharge: 0
+  MaxChargedDamage: 0

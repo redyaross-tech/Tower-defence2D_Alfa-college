@@ -1,9 +1,11 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "Enemy", menuName = "Scriptable Objects/Enemy")]
 public class SOEnemyData : ScriptableObject
 {
     [SerializeField] private GameObject basicPref;
+    
     public string Name;
     public float MaxHealth;
     [Min(0f)] public float Armor;
@@ -12,6 +14,8 @@ public class SOEnemyData : ScriptableObject
     public float Speed;
     public int Damage;
     [Min(0)] public int GoldReward = 10;
+    [Header("Sound Settings")]
+    public AudioClip deathSound;
 
     public float GetDamageMultiplier(float armor)
     {
