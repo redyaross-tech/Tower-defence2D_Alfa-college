@@ -20,5 +20,7 @@ MonoBehaviour:
   ArmorPiercing: 1
   FireRate: 0.25
   ProjectileSpeed: 55
+  shootingSound: {fileID: 8300000, guid: 67be5356ca5d55fc95ee17101aafce4e, type: 3}
   SecondsPerCharge: 1
   MaxChargedDamage: 12
+  shootSound: {fileID: 0}

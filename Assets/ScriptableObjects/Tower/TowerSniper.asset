@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SOTowerScript
   basicPref: {fileID: 6756958451028946995, guid: 63c13e9b0c3e4df9b2f1cd996e04abdf, type: 3}
   Name: Sniper
-  Price: 50
+  Price: 200
   Range: 8
   Damage: 8
   ArmorPiercing: 0
@@ -23,3 +23,4 @@ MonoBehaviour:
   shootingSound: {fileID: 8300000, guid: 6158a0ece9125c1d9103da73e507218c, type: 3}
   SecondsPerCharge: 0
   MaxChargedDamage: 0
+  shootSound: {fileID: 0}

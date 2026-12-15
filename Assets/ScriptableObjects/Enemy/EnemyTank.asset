@@ -20,3 +20,4 @@ MonoBehaviour:
   Speed: 5
   Damage: 2
   GoldReward: 30
+  deathSound: {fileID: 8300000, guid: 94237c37e3d25882b6e83d35e1ca6918, type: 3}

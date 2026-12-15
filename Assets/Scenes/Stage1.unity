@@ -407,8 +407,8 @@ MonoBehaviour:
   gridRows: 18
   reservedRight: 0.156
   reservedTop: 0.065
-  origin: {x: -33.78555, y: -17.27469}
-  cellSize: 1.7821877
+  origin: {x: -33.773693, y: -17.269062}
+  cellSize: 1.7815623
   sortingOrder: -10
   drawBackground: 1
   backgroundColor: {r: 0.22745098, g: 0.2509804, b: 0.28235295, a: 1}

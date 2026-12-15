@@ -15,6 +15,9 @@ MonoBehaviour:
   basicPref: {fileID: 8152447440593364538, guid: 3cde50304c655e5429f8c3803f7bb1f3, type: 3}
   Name: BasicEnemy
   MaxHealth: 4
+  Armor: 0
+  ArmorDamageReductionExponent: 0.5
   Speed: 20
   Damage: 1
   GoldReward: 12
+  deathSound: {fileID: 8300000, guid: a0110525b7b753e88639e383a7439953, type: 3}
